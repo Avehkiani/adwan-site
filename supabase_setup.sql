@@ -18,13 +18,15 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
--- بررسی نقش مدیر بدون بازگشت بی‌پایان در policyها
-create or replace function public.is_admin()
+-- بررسی نقش مدیر آدوان بدون بازگشت بی‌پایان در policyها
+-- نام‌ها با پیشوند adwan_ هستند چون این پروژهٔ سوپابیس با محصولات دیگر
+-- (مثل Sanja) اشتراکی است و نباید فانکشن‌های آن‌ها را بازنویسی کنیم.
+create or replace function public.adwan_is_admin()
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select exists (
     select 1 from public.profiles p
@@ -32,28 +34,28 @@ as $$
   );
 $$;
 
-revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to authenticated, anon;
+revoke all on function public.adwan_is_admin() from public;
+grant execute on function public.adwan_is_admin() to authenticated, anon;
 
 drop policy if exists "profiles read own or admin" on public.profiles;
 create policy "profiles read own or admin"
   on public.profiles for select
   to authenticated
-  using (id = auth.uid() or public.is_admin());
+  using (id = (select auth.uid()) or (select public.adwan_is_admin()));
 
 drop policy if exists "profiles admin update" on public.profiles;
 create policy "profiles admin update"
   on public.profiles for update
   to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using ((select public.adwan_is_admin()))
+  with check ((select public.adwan_is_admin()));
 
--- ساخت خودکار پروفایل برای هر کاربر تازه
-create or replace function public.handle_new_user()
+-- ساخت خودکار پروفایل برای هر کاربر تازهٔ آدوان
+create or replace function public.adwan_handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   insert into public.profiles (id, email, full_name, role)
@@ -70,10 +72,11 @@ begin
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
+-- فقط تریگرِ خود آدوان را جایگزین می‌کنیم؛ تریگرهای محصولات دیگر دست‌نخورده می‌مانند.
+drop trigger if exists adwan_on_auth_user_created on auth.users;
+create trigger adwan_on_auth_user_created
   after insert on auth.users
-  for each row execute function public.handle_new_user();
+  for each row execute function public.adwan_handle_new_user();
 
 -- پر کردن پروفایل کاربرانی که قبل از ساخت جدول ثبت‌نام کرده‌اند
 insert into public.profiles (id, email, full_name, created_at, last_sign_in_at)
@@ -107,8 +110,8 @@ drop policy if exists "content admin write" on public.site_content;
 create policy "content admin write"
   on public.site_content for all
   to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using ((select public.adwan_is_admin()))
+  with check ((select public.adwan_is_admin()));
 
 -- ------------------------------------------------------------
 -- ۳) پیام‌های فرم تماس
@@ -132,11 +135,16 @@ alter table public.messages add column if not exists contact text;
 alter table public.messages add column if not exists subject text;
 alter table public.messages add column if not exists message text;
 
--- اگر نسخهٔ قدیمی جدول، ستون content را با قید NOT NULL داشته باشد، درج‌های تازه (که content را نمی‌فرستند) شکست می‌خورند؛ قید را برمی‌داریم.
+-- اگر نسخهٔ قدیمی جدول، ستون‌های دورهٔ چت (sender_id/content) را با قید NOT NULL داشته باشد،
+-- درج‌های تازه که آن‌ها را نمی‌فرستند شکست می‌خورند؛ قید را فقط اگر ستون موجود باشد برمی‌داریم.
 do $$ begin
   if exists (select 1 from information_schema.columns
              where table_schema = 'public' and table_name = 'messages' and column_name = 'content') then
     alter table public.messages alter column content drop not null;
+  end if;
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'messages' and column_name = 'sender_id') then
+    alter table public.messages alter column sender_id drop not null;
   end if;
 end $$;
 
@@ -149,8 +157,8 @@ drop policy if exists "messages admin all" on public.messages;
 create policy "messages admin all"
   on public.messages for all
   to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using ((select public.adwan_is_admin()))
+  with check ((select public.adwan_is_admin()));
 
 -- ------------------------------------------------------------
 -- ۴) خبرنامه
@@ -166,7 +174,7 @@ drop policy if exists "newsletter admin read" on public.newsletter;
 create policy "newsletter admin read"
   on public.newsletter for select
   to authenticated
-  using (public.is_admin());
+  using ((select public.adwan_is_admin()));
 
 -- ------------------------------------------------------------
 -- ۵) دسترسی‌های پایه
