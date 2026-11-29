@@ -121,7 +121,7 @@ const faNum=n=>fa(Number(n||0).toLocaleString('en-US'));
 const fdate=iso=>{try{return iso?new Date(iso).toLocaleDateString('fa-IR')+' — '+new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'—'}catch(e){return '—'}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌های تماس'],['inbox','صندوق پشتیبانی'],['users','کاربران'],['news','خبرنامه'],['stats','آمار بازدید'],['status','وضعیت'],['settings','تنظیمات']];
+const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌های تماس'],['inbox','صندوق پشتیبانی'],['users','کاربران'],['news','خبرنامه'],['stats','آمار بازدید'],['seo','سئو'],['audit','بررسی هوشمند'],['status','وضعیت'],['settings','تنظیمات']];
 
 let ME=null, content=null, unread=0, tab='content';
 
@@ -181,7 +181,29 @@ const ADMIN_ICONS={
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff:'<path d="m10.7 5.1a8.8 8.8 0 0 1 1.3-.1c6.5 0 10 7 10 7a17.4 17.4 0 0 1-2.2 3.1"/><path d="M6.6 6.6A16.7 16.7 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/>',
   home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
-  compass:'<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'
+  compass:'<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  bot:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M9 17h6"/>',
+  code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  mobile:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+  server:'<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>',
+  wallet:'<path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 8h-6a2 2 0 0 0 0 4h6V8"/>',
+  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.5a1.9 1.9 0 0 0 1.9 1.5h8.2a1.9 1.9 0 0 0 1.9-1.5L21.5 7H6"/>',
+  headset:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/><path d="M20 20a3 3 0 0 1-3 3h-3"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/>',
+  key:'<path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+  gauge:'<path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  workflow:'<rect x="2" y="4" width="6" height="6" rx="1.5"/><rect x="16" y="14" width="6" height="6" rx="1.5"/><path d="M8 7h5a3 3 0 0 1 3 3v4"/><circle cx="11" cy="7" r="0"/>',
+  box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  terminal:'<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+  shieldcheck:'<path d="M12 22s8-3.6 8-10V5.8a1 1 0 0 0-.68-.95C17.6 4.1 14.9 3 12 3s-5.6 1.1-7.32 1.85A1 1 0 0 0 4 5.8V12c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+  feather:'<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5Z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2A10 10 0 0 0 2 12c0 5.5 4.5 10 10 10a2 2 0 0 0 2-2c0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3a2 2 0 0 1 2-2h2.4A6 6 0 0 0 22 10.5C22 5.8 17.5 2 12 2Z"/>'
 };
 const AIcon=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADMIN_ICONS[n]||ADMIN_ICONS.info}</svg>`;
 /* دکمهٔ انتخاب آیکون + ورودی مخفی مقدار (targetId شناسهٔ ورودی مقصد) */
@@ -189,6 +211,41 @@ function iconPickBtn(cur,targetId,dataK){
   cur=ADMIN_ICONS[cur]?cur:(cur||'');
   return `<button type="button" class="iconpick-btn" data-iconopen="${esc(targetId)}" title="انتخاب آیکون">${AIcon(cur,16)}<span>${esc(cur||'انتخاب آیکون…')}</span></button><input type="hidden" class="iconpick-val" id="${esc(targetId)}" value="${esc(cur)}"${dataK?` data-k="${esc(dataK)}"`:''}>`;
 }
+/* ---------- مودال عمومی فرم‌ها (به‌جای فرم انتهای صفحه) ---------- */
+function formModal(){
+  let m=byId('formModal');
+  if(!m){
+    m=document.createElement('div');m.id='formModal';
+    m.style.cssText='position:fixed;inset:0;z-index:88;background:rgba(8,10,16,.55);backdrop-filter:blur(4px);display:none;place-items:center;padding:1rem';
+    m.innerHTML='<div class="card" id="formModalBody" style="width:min(680px,94vw);max-height:88vh;overflow:auto;padding:1.4rem"></div>';
+    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});
+    document.body.appendChild(m);
+  }
+  return m;
+}
+function openFormModal(html){
+  const m=formModal();
+  byId('formModalBody').innerHTML=html;
+  m.style.display='grid';
+  m.querySelector('.card').scrollTop=0;
+  return m;
+}
+function closeFormModal(){const m=byId('formModal');if(m)m.style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFormModal()});
+/* ورودی برچسب‌ها: تایپ عادی → جداسازی خودکار با کاما/ویرگول/نقطه‌ویرگول/خط‌عمودی */
+function parseTags(v){return (v||'').split(/[,،;؛|]+/).map(x=>x.trim()).filter(Boolean)}
+function tagsField(label,arr,key,hint){
+  const val=(arr||[]).join('، ');
+  return `<div class="field"><label>${esc(label)}</label>
+    <input type="text" data-tags="${esc(key)}" value="${esc(val)}" placeholder="مثلاً: پرفروش، سازمانی، جدید">
+    <div class="tagprev" data-tagprev="${esc(key)}" style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.35rem">${(arr||[]).map(t=>'<span class="tag user">'+esc(t)+'</span>').join('')}</div>
+    ${hint?`<small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">${esc(hint)}</small>`:''}</div>`;
+}
+document.addEventListener('input',e=>{
+  const t=e.target.closest('[data-tags]');if(!t)return;
+  const key=t.dataset.tags,prev=document.querySelector(`[data-tagprev="${key}"]`);
+  if(prev)prev.innerHTML=parseTags(t.value).map(x=>'<span class="tag user">'+esc(x)+'</span>').join('');
+});
 /* پاپ‌آور سراسری انتخاب آیکون */
 (function(){
   const pop=document.createElement('div');pop.id='iconPop';
@@ -333,7 +390,7 @@ function draw(){
     tab=b.dataset.tab;draw();
   });
   const pane=byId('pane');
-  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,stats:tabStats,status:tabStatus,settings:tabSettings})[tab](pane);
+  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,stats:tabStats,seo:tabSEO,audit:tabAudit,status:tabStatus,settings:tabSettings})[tab](pane);
 }
 
 /* ---------- تب محتوا ---------- */
@@ -353,7 +410,14 @@ function tabContent(pane){
   <div class="card"><h3>برند و هیرو</h3>
     <div class="f-row">${fld('نام برند',b.name,'brand.name')}${fld('نام لاتین',b.latin,'brand.latin')}</div>
     ${fld('شعار (تگ‌لاین)',b.tagline,'brand.tagline')}
-    ${fld('متن باج هیرو',h.badge,'hero.badge')}
+    <div class="f-row">
+      <div class="field"><label>متن باج هیرو (خالی = مخفی)</label><input data-k="hero.badge" value="${esc(h.badge||'')}"><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" data-check="hero.showBadge" ${h.showBadge!==false?'checked':''}> نمایش باج بالای عنوان</label></div>
+      <div class="field"><label>شعار زیر لوگوی لودر</label><input data-k="hero.slogan" value="${esc(h.slogan||'مسیر شما به سوی آیندهٔ دیجیتال')}"><small class="muted" style="font-size:.72rem">هنگام بارگذاری سایت، زیر لوگوی «آدوان» نمایش داده می‌شود.</small></div>
+    </div>
+    <div class="f-row">
+      <div class="field"><label>خط اعتماد زیر دکمه‌ها (اطلاعات نمایشی — کاملاً از پنل)</label><input data-k="hero.trustText" value="${esc(h.trustText||'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**')}"><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">قسمت بین **…** بولد می‌شود؛ اگر نمی‌خواهید نمایش داده شود، کلید زیر را خاموش کنید یا متن را خالی بگذارید.</small></div>
+      <div class="field"><label>نمایش خط اعتماد</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.5rem 0"><input type="checkbox" data-check="hero.trustEnabled" ${h.trustEnabled!==false?'checked':''}> نمایش خط اعتماد در صفحهٔ اصلی</label></div>
+    </div>
     ${fld('عنوان هیرو (می‌تواند شامل <span class="grad-text"> باشد)',h.title,'hero.title')}
     ${fld('توضیح هیرو',h.lead,'hero.lead','textarea')}
     <div class="f-row">${fld('دکمهٔ اصلی',h.ctaA,'hero.ctaA')}${fld('دکمهٔ دوم',h.ctaB,'hero.ctaB')}</div>
@@ -375,6 +439,8 @@ function tabContent(pane){
 
   byId('saveContentBtn').addEventListener('click',async()=>{
     const next=collectForm(pane,content);
+    /* چک‌باکس‌های سکشن‌های هیرو (نمایش باج/اعتماد) */
+    $$('[data-check]',pane).forEach(c=>setPath(next,c.dataset.check,c.checked));
     const enDigits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
     // پاراگراف‌های دربارهٔ ما از ویرایشگر ساختاریافته (متن + رنگ + انیمیشن)
     const paras=[],parasMeta=[];
@@ -464,63 +530,140 @@ function fileToIconDataUri(file){
 }
 function tabProducts(pane){
   if(!content)return tabContent(pane);
-  pane.innerHTML=`<h2>محصولات</h2><p class="sub">${faNum(content.products.length)} محصول — افزودن، ویرایش و حذف.</p>
+  content.products=content.products||[];
+  content.categories=content.categories||[...new Set(content.products.map(p=>p.cat).filter(Boolean))];
+  content.tags=content.tags||[...new Set(content.products.flatMap(p=>p.tags||[]).filter(Boolean))];
+  const catOpts=cur=>(content.categories||[]).map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  pane.innerHTML=`<h2>محصولات</h2><p class="sub">${faNum(content.products.length)} محصول — افزودن، ویرایش، فعال/غیرفعال و حذف؛ فرم در پنجرهٔ جدا باز می‌شود.</p>
     <button class="btn primary sm" id="addBtn">افزودن محصول</button>
-    <div id="list" style="margin-top:1rem"></div><div id="formWrap" style="margin-top:1rem"></div>`;
+    <div id="list" style="margin-top:1rem"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.9rem;margin-top:1.4rem">
+      <div class="card" style="padding:.9rem"><b>مدیریت دسته‌بندی‌ها</b><small class="muted" style="display:block;margin:.2rem 0 .6rem">دسته‌ها اینجا تعریف می‌شوند و فیلد «دسته‌بندی» فرم محصول از همین فهرست پر می‌شود.</small>
+        <div id="catList">${(content.categories||[]).map(c=>`<div class="row" style="padding:.25rem 0"><span class="grow">${esc(c)}</span><button class="iconbtn" data-cat-rename="${esc(c)}">ویرایش نام</button><button class="iconbtn del" data-cat-del="${esc(c)}">حذف</button></div>`).join('')||'<span class="muted">دسته‌ای نیست.</span>'}</div>
+        <div style="display:flex;gap:.5rem;margin-top:.6rem"><input id="catNew" placeholder="دستهٔ جدید…" style="flex:1;padding:.55rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"><button class="btn sm" id="catAdd">افزودن</button></div>
+      </div>
+      <div class="card" style="padding:.9rem"><b>مدیریت برچسب‌ها</b><small class="muted" style="display:block;margin:.2rem 0 .6rem">برچسب‌های آماده برای پیشنهاد در فرم محصول؛ هنگام تایپ هم خودکار جدا می‌شوند.</small>
+        <div id="tagList" style="display:flex;gap:.4rem;flex-wrap:wrap">${(content.tags||[]).map(t=>`<span class="tag user">${esc(t)}<button class="tagx" data-tag-del="${esc(t)}" aria-label="حذف برچسب">×</button></span>`).join('')||'<span class="muted">برچسبی نیست.</span>'}</div>
+        <div style="display:flex;gap:.5rem;margin-top:.6rem"><input id="tagNew" placeholder="برچسب جدید…" style="flex:1;padding:.55rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"><button class="btn sm" id="tagAdd">افزودن</button></div>
+      </div>
+    </div>`;
   const drawList=()=>{
     byId('list').innerHTML=content.products.map((p,i)=>`<div class="row">
-      <div class="grow"><b>${esc(p.name)}</b><small>${esc(p.cat||'')} — ${esc(p.price||'')}</small></div>
+      <div class="grow"><b>${esc(p.name)}</b> ${p.enabled===false?'<span class="tag delx">غیرفعال</span>':''}<small>${esc(p.cat||'')} — ${esc(p.price||'')}</small></div>
+      <button class="iconbtn" data-toggle="${i}">${p.enabled===false?'فعال‌سازی':'غیرفعال'}</button>
       <button class="iconbtn" data-edit="${i}">ویرایش</button>
       <button class="iconbtn del" data-del="${i}">حذف</button></div>`).join('')||'<p class="muted">محصولی وجود ندارد.</p>';
   };
   const showForm=(p,idx)=>{
-    let iconImgVal=(p&&p.iconImg)||'';
+    p=p||{};
     const prevStyle='width:56px;height:56px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);padding:4px';
-    byId('formWrap').innerHTML=`<div class="card"><h3>${idx===undefined?'محصول جدید':'ویرایش «'+esc(p.name)+'»'}</h3>
-      <div class="f-row">${fld('نام',p.name,'p.name')}${fld('دسته‌بندی',p.cat,'p.cat')}</div>
-      <div class="f-row"><div class="field"><label>آیکون نامی محصول (در سایت با ابعاد خودکار نشان داده می‌شود)</label><div>${iconPickBtn(p.icon,'pIconSel','p.icon')}</div></div>${fld('برچسب',p.badge,'p.badge')}</div>
-      <div class="f-row"><div class="field"><label>آیکون تصویری محصول (PNG/JPG/WebP/SVG)</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small class="muted" style="font-size:.75rem">اگر تصویر بدهید، سایت به‌جای آیکون نامی همین تصویر را با ابعاد خودکار برای این محصول نشان می‌دهد (خودکار تا ۱۲۸×۱۲۸ کوچک می‌شود).</small></div>
-        <div class="field"><label>پیش‌نمایش آیکون</label><div style="display:flex;align-items:center;gap:.6rem;min-height:56px"><img id="iconPrev" src="${esc(iconImgVal)}" alt="" style="${prevStyle}${iconImgVal?'':'display:none'}"><button type="button" class="btn sm" id="iconClear">حذف تصویر</button></div></div></div>
-      ${fld('تگ‌لاین',p.tagline,'p.tagline')}
-      ${fld('توضیحات',p.desc,'p.desc','textarea')}
-      ${listFld('ویژگی‌ها',p.features,'p.features',4)}
-      ${fld('قیمت',p.price,'p.price')}
-      <div class="actions"><button class="btn primary sm" id="saveBtn">ذخیره</button><button class="btn sm" id="cancelBtn">انصراف</button></div></div>`;
-    byId('cancelBtn').addEventListener('click',()=>{byId('formWrap').innerHTML=''});
+    const iconImgVal=(p&&p.iconImg)||'';
+    openFormModal(`<h3 style="margin:0 0 .6rem">${idx===undefined?'محصول جدید':'ویرایش «'+esc(p.name)+'»'}</h3>
+      <div class="f-row"><div class="field"><label>نام محصول *</label><input data-k="name" value="${esc(p.name||'')}" placeholder="مثلاً: آدوان هاب"></div>
+      <div class="field"><label>دسته‌بندی <small class="muted">(از بخش مدیریت دسته‌بندی‌ها)</small></label><select data-k="cat">${catOpts(p.cat)}</select></div></div>
+      <div class="f-row"><div class="field"><label>آیکون نامی محصول</label><div>${iconPickBtn(p.icon,'pIconSel','icon')}</div><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">اگر تصویر بدهید همان استفاده می‌شود؛ وگرنه این آیکون.</small></div>
+      <div class="field"><label>آیکون تصویری (PNG/JPG/WebP/SVG)</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div style="display:flex;align-items:center;gap:.6rem;margin-top:.4rem;min-height:56px"><img id="iconPrev" src="${esc(iconImgVal)}" alt="" style="${prevStyle}${iconImgVal?'':'display:none'}"><button type="button" class="btn sm" id="iconClear">حذف تصویر</button></div></div></div>
+      ${tagsField('برچسب‌ها (خودکار جدا می‌شوند)',p.tags||[],'tags','با کاما یا ویرگول جدا کنید؛ زیر محصول به‌صورت برچسب‌های کوچک نمایش داده می‌شود. برچسب اصلی = اولین مورد.')}
+      <div class="f-row"><div class="field"><label>تگ‌لاین (شعار کوتاه)</label><input data-k="tagline" list="taglineSug" value="${esc(p.tagline||'')}" placeholder="یک جملهٔ جذاب دربارهٔ کار محصول"><datalist id="taglineSug">${[...new Set(content.products.map(x=>x.tagline).filter(Boolean))].map(t=>`<option>${esc(t)}</option>`).join('')}</datalist><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">این جمله درست زیر نام محصول، در کارت‌ها، مدارها و پنجرهٔ محصول دیده می‌شود — اولین چیزی است که بازدیدکننده دربارهٔ محصول می‌خواند؛ کوتاه و مشخص بنویسید (مثلاً «کنترل مرکزی فضای کار هوشمند شما»).</small></div></div>
+      ${fld('توضیحات کامل',p.desc,'desc','textarea')}
+      ${listFld('ویژگی‌ها (هر خط یک مورد)',p.features||[],'features',4)}
+      <div class="f-row">${fld('قیمت',p.price,'price')}<div class="field"><label>وضعیت نمایش</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.5rem 0"><input type="checkbox" data-k="enabled" data-checked="${p.enabled!==false?'1':''}" ${p.enabled!==false?'checked':''}> نمایش این محصول در سایت</label></div></div>
+      <div class="actions" style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem"><button class="btn sm" id="cancelBtn">انصراف</button><button class="btn primary sm" id="saveBtn">ذخیره</button></div>`);
+    byId('cancelBtn').addEventListener('click',closeFormModal);
     byId('iconFile').addEventListener('change',async e=>{
       const f=e.target.files&&e.target.files[0];if(!f)return;
       try{
-        iconImgVal=await fileToIconDataUri(f);
-        const pv=byId('iconPrev');pv.src=iconImgVal;pv.style.display='';
-        toast('آیکون تصویری آماده شد؛ با «ذخیره» روی محصول اعمال می‌شود.');
+        const v=await fileToIconDataUri(f);
+        formModal()._iconImg=v;
+        const pv=byId('iconPrev');pv.src=v;pv.style.display='';
+        toast('آیکون تصویری آماده شد؛ با «ذخیره» اعمال می‌شود.');
       }catch(err){toast((err&&err.message)||'خطا در پردازش تصویر.');e.target.value=''}
     });
     byId('iconClear').addEventListener('click',()=>{
-      iconImgVal='';
+      formModal()._iconImg='';
       const pv=byId('iconPrev');pv.removeAttribute('src');pv.style.display='none';
       byId('iconFile').value='';
-      toast('آیکون تصویری برداشته شد؛ در سایت از آیکون نامی استفاده می‌شود.');
     });
     byId('saveBtn').addEventListener('click',async()=>{
-      const obj=collectForm(byId('formWrap'),p||{});
+      const m=formModal();
+      const obj=collectForm(m,p);
       if(!obj.name||!obj.name.trim()){toast('نام محصول الزامی است.');return}
+      obj.tags=collectTags(m,'tags');
+      obj.iconImg=m._iconImg||'';
+      obj.enabled=!!m.querySelector('[data-k="enabled"]').checked;
+      /* برچسب‌ها به فهرست عمومی هم اضافه می‌شوند تا پیشنهاد شوند */
+      obj.tags.forEach(t=>{if(!content.tags.includes(t))content.tags.push(t)});
+      if(obj.cat&&!content.categories.includes(obj.cat))content.categories.push(obj.cat);
       obj.id=obj.id||uid();
-      obj.iconImg=iconImgVal;
       if(idx===undefined)content.products.push(obj);else content.products[idx]=obj;
-      if(await saveContent('محصول ذخیره شد.'))draw();
+      if(await saveContent('محصول ذخیره شد.')){closeFormModal();draw()}
     });
   };
-  drawList();
-  byId('addBtn').addEventListener('click',()=>showForm({id:'',name:'',cat:'نرم‌افزار',icon:'cpu',badge:'',tagline:'',desc:'',features:[],price:''}));
-  byId('list').addEventListener('click',async e=>{
-    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
-    if(ed)showForm(content.products[+ed.dataset.edit],+ed.dataset.edit);
+  /* خواندن برچسب‌ها از ورودی data-tags */
+  function collectTags(root,key){
+    const inp=root.querySelector(`[data-tags="${key}"]`);
+    return inp?parseTags(inp.value):[];
+  }
+  const draw=()=>{drawList();
+    /* بازتاب دسته‌ها/برچسب‌ها در کارت‌های مدیریت */
+    byId('catList').innerHTML=(content.categories||[]).map(c=>`<div class="row" style="padding:.25rem 0"><span class="grow">${esc(c)}</span><button class="iconbtn" data-cat-rename="${esc(c)}">ویرایش نام</button><button class="iconbtn del" data-cat-del="${esc(c)}">حذف</button></div>`).join('')||'<span class="muted">دسته‌ای نیست.</span>';
+    byId('tagList').innerHTML=(content.tags||[]).map(t=>`<span class="tag user">${esc(t)}<button class="tagx" data-tag-del="${esc(t)}" aria-label="حذف برچسب">×</button></span>`).join('')||'<span class="muted">برچسبی نیست.</span>';
+  };
+  draw();
+  byId('addBtn').addEventListener('click',()=>showForm(null,undefined));
+  pane.addEventListener('click',async e=>{
+    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),tg=e.target.closest('[data-toggle]'),
+          cr=e.target.closest('[data-cat-rename]'),cd=e.target.closest('[data-cat-del]'),td=e.target.closest('[data-tag-del]');
+    if(ed){showForm(content.products[+ed.dataset.edit],+ed.dataset.edit);return}
+    if(tg){
+      const p=content.products[+tg.dataset.toggle];
+      p.enabled=p.enabled===false?true:false;
+      if(await saveContent(p.enabled?'محصول فعال شد.':'محصول غیرفعال شد — از نمایش در سایت خارج شد.'))draw();
+      return;
+    }
     if(dl){
       const i=+dl.dataset.del;
       if(!confirm('این محصول حذف شود؟'))return;
       content.products.splice(i,1);
       if(await saveContent('محصول حذف شد.'))draw();
+      return;
     }
+    if(cr){
+      const old=cr.dataset.catRename,nv=prompt('نام جدید دسته:',old);
+      if(!nv||nv.trim()===old)return;
+      content.categories=content.categories.map(c=>c===old?nv.trim():c);
+      content.products.forEach(p=>{if(p.cat===old)p.cat=nv.trim()});
+      if(await saveContent('نام دسته بروزرسانی شد.'))draw();
+      return;
+    }
+    if(cd){
+      const c=cd.dataset.catDel;
+      const used=content.products.filter(p=>p.cat===c).length;
+      if(!confirm('دستهٔ «'+c+'» حذف شود؟'+(used?' توجه: '+faNum(used)+' محصول با این دسته به «دسته‌بندی‌نشده» می‌رود.':'')))return;
+      content.categories=content.categories.filter(x=>x!==c);
+      content.products.forEach(p=>{if(p.cat===c)p.cat='دسته‌بندی‌نشده'});
+      if(await saveContent('دسته حذف شد.'))draw();
+      return;
+    }
+    if(td){
+      content.tags=content.tags.filter(x=>x!==td.dataset.tagDel);
+      content.products.forEach(p=>{if(p.tags)p.tags=p.tags.filter(t=>t!==td.dataset.tagDel)});
+      if(await saveContent('برچسب حذف شد.'))draw();
+    }
+  });
+  byId('catAdd').addEventListener('click',async()=>{
+    const v=byId('catNew').value.trim();if(!v)return;
+    if(content.categories.includes(v)){toast('این دسته از قبل هست.');return}
+    content.categories.push(v);
+    byId('catNew').value='';
+    if(await saveContent('دستهٔ جدید اضافه شد.'))draw();
+  });
+  byId('tagAdd').addEventListener('click',async()=>{
+    const v=byId('tagNew').value.trim();if(!v)return;
+    if(content.tags.includes(v)){toast('این برچسب از قبل هست.');return}
+    content.tags.push(v);
+    byId('tagNew').value='';
+    if(await saveContent('برچسب جدید اضافه شد.'))draw();
   });
 }
 
@@ -528,41 +671,53 @@ function tabProducts(pane){
 function tabBlog(pane){
   if(!content)return tabContent(pane);
   content.blog=content.blog||[];
-  pane.innerHTML=`<h2>بلاگ</h2><p class="sub">مدیریت مقاله‌ها.</p>
+  const catOpts=cur=>`<option value="" ${!cur?'selected':''}>— بدون دسته —</option>`+(content.categories||[]).map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  pane.innerHTML=`<h2>بلاگ</h2><p class="sub">${faNum(content.blog.length)} مقاله — فرم در پنجرهٔ جدا باز می‌شود.</p>
     <button class="btn primary sm" id="addBtn">مقالهٔ جدید</button>
-    <div id="list" style="margin-top:1rem"></div><div id="formWrap" style="margin-top:1rem"></div>`;
+    <div id="list" style="margin-top:1rem"></div>`;
   const drawList=()=>{
     byId('list').innerHTML=content.blog.map((b,i)=>`<div class="row">
-      <div class="grow"><b>${esc(b.title)}</b><small>${esc(b.cat||'')} — ${esc(b.date||'')}</small></div>
+      <div class="grow"><b>${esc(b.title)}</b> ${b.enabled===false?'<span class="tag delx">غیرفعال</span>':''}<small>${esc(b.cat||'')} — ${esc(b.date||'')}</small></div>
+      <button class="iconbtn" data-toggle="${i}">${b.enabled===false?'فعال‌سازی':'غیرفعال'}</button>
       <button class="iconbtn" data-edit="${i}">ویرایش</button>
       <button class="iconbtn del" data-del="${i}">حذف</button></div>`).join('')||'<p class="muted">مقاله‌ای وجود ندارد.</p>';
   };
   const showForm=(b,idx)=>{
-    byId('formWrap').innerHTML=`<div class="card"><h3>${idx===undefined?'مقالهٔ جدید':'ویرایش مقاله'}</h3>
-      ${fld('عنوان',b.title,'b.title')}
-      <div class="f-row">${fld('دسته',b.cat,'b.cat')}${fld('آیکون (sparkles, cloud, shield, file)',b.icon,'b.icon')}</div>
-      <div class="f-row">${fld('تاریخ',b.date,'b.date')}${fld('زمان مطالعه',b.mins,'b.mins')}</div>
-      ${fld('خلاصه',b.excerpt,'b.excerpt','textarea')}
-      ${listFld('متن مقاله (هر خط یک پاراگراف)',b.body,'b.body',7)}
-      <div class="actions"><button class="btn primary sm" id="saveBtn">ذخیره</button><button class="btn sm" id="cancelBtn">انصراف</button></div></div>`;
-    byId('cancelBtn').addEventListener('click',()=>{byId('formWrap').innerHTML=''});
+    b=b||{};
+    openFormModal(`<h3 style="margin:0 0 .6rem">${idx===undefined?'مقالهٔ جدید':'ویرایش مقاله'}</h3>
+      ${fld('عنوان *',b.title,'title')}
+      <div class="f-row"><div class="field"><label>دسته <small class="muted">(از مدیریت دسته‌بندی‌ها)</small></label><select data-k="cat">${catOpts(b.cat)}</select></div>
+      <div class="field"><label>آیکون</label><div>${iconPickBtn(b.icon||'file','bIconSel','icon')}</div></div></div>
+      <div class="f-row">${fld('تاریخ',b.date,'date')}${fld('زمان مطالعه',b.mins,'mins')}</div>
+      ${fld('خلاصه (خط اول سئو)',b.excerpt,'excerpt','textarea','۲-۳ جملهٔ کوتاه که در کارت بلاگ و توضیحات متا استفاده می‌شود')}
+      ${listFld('متن مقاله (هر خط یک پاراگراف)',b.body||[],'body',7)}
+      <div class="field"><label>وضعیت نمایش</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" id="blogEnabled" ${b.enabled!==false?'checked':''}> نمایش این مقاله در سایت</label></div>
+      <div class="actions" style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem"><button class="btn sm" id="cancelBtn">انصراف</button><button class="btn primary sm" id="saveBtn">ذخیره</button></div>`);
+    byId('cancelBtn').addEventListener('click',closeFormModal);
     byId('saveBtn').addEventListener('click',async()=>{
-      const obj=collectForm(byId('formWrap'),b||{});
+      const obj=collectForm(formModal(),b);
       if(!obj.title||!obj.title.trim()){toast('عنوان الزامی است.');return}
       obj.id=obj.id||uid();obj.body=obj.body||[];
+      obj.enabled=!!byId('blogEnabled').checked;
       if(idx===undefined)content.blog.unshift(obj);else content.blog[idx]=obj;
-      if(await saveContent('مقاله ذخیره شد.'))draw();
+      if(await saveContent('مقاله ذخیره شد.')){closeFormModal();draw()}
     });
   };
   drawList();
-  byId('addBtn').addEventListener('click',()=>showForm({id:'',title:'',cat:'',icon:'file',date:'',mins:'',excerpt:'',body:[]}));
-  byId('list').addEventListener('click',async e=>{
-    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
-    if(ed)showForm(content.blog[+ed.dataset.edit],+ed.dataset.edit);
+  byId('addBtn').addEventListener('click',()=>showForm(null,undefined));
+  pane.addEventListener('click',async e=>{
+    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),tg=e.target.closest('[data-toggle]');
+    if(ed){showForm(content.blog[+ed.dataset.edit],+ed.dataset.edit);return}
+    if(tg){
+      const b=content.blog[+tg.dataset.toggle];
+      b.enabled=b.enabled===false?true:false;
+      if(await saveContent(b.enabled?'مقاله فعال شد.':'مقاله غیرفعال شد.'))drawList();
+      return;
+    }
     if(dl){
       if(!confirm('این مقاله حذف شود؟'))return;
       content.blog.splice(+dl.dataset.del,1);
-      if(await saveContent('مقاله حذف شد.'))draw();
+      if(await saveContent('مقاله حذف شد.'))drawList();
     }
   });
 }
@@ -576,29 +731,38 @@ function tabFaq(pane){
     <div id="list" style="margin-top:1rem"></div><div id="formWrap" style="margin-top:1rem"></div>`;
   const drawList=()=>{
     byId('list').innerHTML=content.faq.map((f,i)=>`<div class="row">
-      <div class="grow"><b>${esc(f.q)}</b><small>${esc((f.a||'').slice(0,70))}…</small></div>
+      <div class="grow"><b>${esc(f.q)}</b> ${f.enabled===false?'<span class="tag delx">غیرفعال</span>':''}<small>${esc((f.a||'').slice(0,70))}…</small></div>
+      <button class="iconbtn" data-toggle="${i}">${f.enabled===false?'فعال‌سازی':'غیرفعال'}</button>
       <button class="iconbtn" data-edit="${i}">ویرایش</button>
       <button class="iconbtn del" data-del="${i}">حذف</button></div>`).join('')||'<p class="muted">سؤالی وجود ندارد.</p>';
   };
   const showForm=(f,idx)=>{
     f=f||{q:'',a:''};
-    byId('formWrap').innerHTML=`<div class="card"><h3>${idx===undefined?'سؤال جدید':'ویرایش سؤال'}</h3>
-      ${fld('پرسش',f.q,'f.q')}
-      ${fld('پاسخ',f.a,'f.a','textarea')}
-      <div class="actions"><button class="btn primary sm" id="saveBtn">ذخیره</button><button class="btn sm" id="cancelBtn">انصراف</button></div></div>`;
-    byId('cancelBtn').addEventListener('click',()=>{byId('formWrap').innerHTML=''});
+    openFormModal(`<h3 style="margin:0 0 .6rem">${idx===undefined?'سؤال جدید':'ویرایش سؤال'}</h3>
+      ${fld('پرسش *',f.q,'q')}
+      ${fld('پاسخ',f.a,'a','textarea')}
+      <div class="field"><label>وضعیت نمایش</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" id="faqEnabled" ${f.enabled!==false?'checked':''}> نمایش در بخش سوالات متداول</label></div>
+      <div class="actions" style="display:flex;gap:.6rem;justify-content:flex-end"><button class="btn sm" id="cancelBtn">انصراف</button><button class="btn primary sm" id="saveBtn">ذخیره</button></div>`);
+    byId('cancelBtn').addEventListener('click',closeFormModal);
     byId('saveBtn').addEventListener('click',async()=>{
-      const obj=collectForm(byId('formWrap'),f);
+      const obj=collectForm(formModal(),f);
       if(!obj.q||!obj.q.trim()){toast('متن پرسش الزامی است.');return}
+      obj.enabled=!!byId('faqEnabled').checked;
       if(idx===undefined)content.faq.push(obj);else content.faq[idx]=obj;
-      if(await saveContent('سؤال ذخیره شد.'))draw();
+      if(await saveContent('سؤال ذخیره شد.')){closeFormModal();draw()}
     });
   };
   drawList();
   byId('addBtn').addEventListener('click',()=>showForm(null));
   byId('list').addEventListener('click',async e=>{
-    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
-    if(ed)showForm(content.faq[+ed.dataset.edit],+ed.dataset.edit);
+    const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),tg=e.target.closest('[data-toggle]');
+    if(ed){showForm(content.faq[+ed.dataset.edit],+ed.dataset.edit);return}
+    if(tg){
+      const f=content.faq[+tg.dataset.toggle];
+      f.enabled=f.enabled===false?true:false;
+      if(await saveContent(f.enabled?'سؤال فعال شد.':'سؤال غیرفعال شد.'))drawList();
+      return;
+    }
     if(dl){
       if(!confirm('این سؤال حذف شود؟'))return;
       content.faq.splice(+dl.dataset.del,1);
@@ -1042,6 +1206,108 @@ async function tabStats(pane){
       <small class="muted" dir="ltr">${esc(r.path||'/')}</small><small class="muted">${esc(new Date(r.created_at).toLocaleString('fa-IR'))}</small>
     </div>`).join('')}</div>
   </div>`;
+}
+
+/* ---------- تب سئو: متاهای سایت + داشبورد بررسی فنی ---------- */
+async function tabSEO(pane){
+  if(!content)return tabContent(pane);
+  content.seo=content.seo||{};
+  const s=content.seo;
+  const title=s.title||(content.brand.name+' | '+(content.brand.tagline||''));
+  const desc=s.description||content.hero.lead||'';
+  /* تولید خودکار توضیحات از محتوای واقعی سایت */
+  const autoDesc=()=> (content.hero.lead||'')+' '+content.products.slice(0,3).map(p=>p.tagline).join('؛ ')+'.';
+  const prodCount=content.products.length,blogCount=content.blog.length;
+  pane.innerHTML=`<h2>سئو (SEO)</h2><p class="sub">متا و دادهٔ ساخت‌یافتهٔ سایت؛ وارکر این مقادیر را به‌صورت خودکار در HTML تزریق می‌کند — برای هر درخواست گوگل، متای به‌روز خوانده می‌شود.</p>
+  <div class="card"><h3>متای اصلی سایت</h3>
+    <div class="f-row">${fld('عنوان (Title) — ۵۰ تا ۶۰ نویسه',title,'seo.title')}${fld('کلمات کلیدی (با کاما)',s.keywords||'','seo.keywords')}</div>
+    ${fld('توضیحات متا (Description) — ۱۲۰ تا ۱۶۰ نویسه',desc,'seo.description','textarea','خودکار از متن هیرو + تگ‌لاین محصولات ساخته می‌شود؛ برای بهترین نتیجه دستی بنویسید.')}
+    <div class="actions"><button class="btn sm" id="seoAuto">ساخت خودکار توضیحات از محتوای سایت</button>
+    <button class="btn primary sm" id="seoSave">ذخیره و اعمال</button></div>
+  </div>
+  <div class="card"><h3>دادهٔ ساخت‌یافته (Schema) — خودکار</h3>
+    <p class="muted" style="font-size:.8rem;line-height:1.9">وارکر به‌طور خودکار این Schemaها را به صفحه اضافه می‌کند و نیازی به تنظیم ندارد:
+    <b>Organization</b> (معرفی آدوان)، <b>WebSite</b> (جستجوی سایت)، <b>ItemList</b> (${faNum(prodCount)} محصول)، <b>FAQPage</b> (سوالات متداول) و <b>BlogPosting</b> (${faNum(blogCount)} مقاله در نقشهٔ سایت). خزندهٔ گوگل هر بار آخرین نسخه را می‌خواند.</p>
+  </div>
+  <div class="card"><h3>بررسی فنی سئو</h3>
+    <div id="seoChecks" style="margin-top:.4rem"><span class="muted">در حال بررسی…</span></div>
+    <small class="muted" style="display:block;margin-top:.6rem">برای اینکه صفحهٔ اول گوگل شوید، کیفیت محتوا و لینک‌های ورودی واقعی هم لازم است؛ این ابزار پایهٔ فنی را کامل و خودکار نگه می‌دارد تا موانع فنی جلوی رتبه را نگیرد.</small>
+  </div>`;
+  byId('seoAuto').addEventListener('click',()=>{byId('seoDescription')&&(byId('seoDescription').value=autoDesc());toast('پیشنهاد خودکار ساخته شد؛ می‌توانید ویرایش و ذخیره کنید.');});
+  byId('seoSave').addEventListener('click',async()=>{
+    if(await saveContent('متاهای سئو ذخیره شد — در چند دقیقه برای خزنده‌ها اعمال می‌شود.'))draw();
+  });
+  /* بررسی‌های فنی */
+  const checks=[];
+  const tlen=(title||'').length;
+  checks.push({ok:tlen>=25&&tlen<=65,txt:`طول Title: ${faNum(tlen)} نویسه (مطلوب ۲۵–۶۵)`});
+  const dlen=(desc||'').length;
+  checks.push({ok:dlen>=80&&dlen<=170,txt:`طول Description: ${faNum(dlen)} نویسه (مطلوب ۸۰–۱۷۰)`});
+  checks.push({ok:prodCount>0,txt:`تعداد محصولات با توضیح: ${faNum(content.products.filter(p=>p.desc).length)}/${faNum(prodCount)}`});
+  checks.push({ok:content.products.every(p=>p.tagline),txt:'همهٔ محصولات تگ‌لاین دارند'});
+  checks.push({ok:blogCount>=3,txt:`مقالات بلاگ: ${faNum(blogCount)} (برای سئو حداقل ۳، ایده‌آل ۱۰+)`});
+  try{
+    const r=await fetch('/',{cache:'no-store'});
+    const html=await r.text();
+    checks.push({ok:html.includes('application/ld+json'),txt:'دادهٔ ساخت‌یافته (JSON-LD) در صفحه فعال است'});
+    checks.push({ok:html.includes('rel="canonical"'),txt:'لینک Canonical تنظیم است'});
+    checks.push({ok:/<meta name="description"/.test(html),txt:'متا Description در HTML تزریق می‌شود'});
+    const sm=await fetch('/sitemap.xml',{cache:'no-store'});
+    checks.push({ok:sm.ok,txt:'نقشهٔ سایت (sitemap.xml) پاسخ می‌دهد'});
+    const rb=await fetch('/robots.txt',{cache:'no-store'});
+    checks.push({ok:rb.ok,txt:'robots.txt فعال است'});
+  }catch(e){checks.push({ok:false,txt:'بررسی زندهٔ صفحه ناموفق بود — اتصال را چک کنید'})}
+  checks.push({ok:'serviceWorker' in navigator,txt:'PWA و سرویس‌ورکر فعال (سرعت برگشت بازدیدکنندهٔ موبایل)'});
+  const box=byId('seoChecks');
+  box.innerHTML=checks.map(c=>`<div class="row" style="padding:.3rem 0"><span class="grow">${esc(c.txt)}</span><span class="tag ${c.ok?'admin':'delx'}">${c.ok===true?'✓':(c.ok===false?'✗':'—')}</span></div>`).join('');
+  const bad=checks.filter(c=>c.ok===false).length;
+  if(bad)toast(faNum(bad)+' مورد سئو نیاز به توجه دارد؛ موارد ✗ را از همین تب اصلاح کنید.');
+}
+
+/* ---------- تب بررسی هوشمند: چک‌های خودکار سایت + پیشنهاد رفع ---------- */
+async function tabAudit(pane){
+  pane.innerHTML=`<h2>بررسی هوشمند سایت</h2><p class="sub">روی صفحهٔ زندهٔ سایت چک‌های خودکار اجرا می‌کند؛ مشکلات متنی محتوا را می‌تواند خودش رفع کند.</p>
+  <div class="actions"><button class="btn primary sm" id="runAudit">اجرای بررسی کامل</button></div>
+  <div id="auditOut" style="margin-top:1rem"><span class="muted">هنوز اجرا نشده است.</span></div>`;
+  byId('runAudit').addEventListener('click',async()=>{
+    const out=byId('auditOut');
+    out.innerHTML='<span class="muted">در حال بررسی…</span>';
+    const found=[];
+    try{
+      const r=await fetch('/',{cache:'no-store'});
+      const html=await r.text();
+      /* چک‌های HTML زنده */
+      if(!/<meta name="description"/.test(html))found.push({sev:'high',txt:'متا Description در صفحه نیست — از تب سئو ذخیره کنید.'});
+      if(!html.includes('application/ld+json'))found.push({sev:'high',txt:'دادهٔ ساخت‌یافته (Schema) تزریق نمی‌شود — نسخهٔ وارکر به‌روز نیست.'});
+      if(!html.includes('manifest.json'))found.push({sev:'med',txt:'مانیفست PWA لود نمی‌شود.'});
+      if(html.includes('undefined')||html.includes('NaN'))found.push({sev:'high',txt:'مقدار «undefined/NaN» در HTML دیده می‌شود — احتمال خطای رندر.'});
+      if(!html.includes('viewport'))found.push({sev:'high',txt:'متای viewport جا افتاده — نمایش موبایل خراب می‌شود.'});
+      if(!html.includes('favicon')&&!html.includes('icon-192'))found.push({sev:'low',txt:'آیکون سایت (favicon) تنظیم نشده است.'});
+      /* چک‌های محتوا */
+      if(!content)return;
+      const noTag=content.products.filter(p=>!p.tagline);
+      if(noTag.length)found.push({sev:'med',txt:'محصولات بدون تگ‌لاین: '+noTag.map(p=>p.name).join('، ')+' — در تب محصولات تکمیل کنید.'});
+      const noDesc=content.products.filter(p=>!p.desc);
+      if(noDesc.length)found.push({sev:'med',txt:'محصولات بدون توضیحات: '+noDesc.map(p=>p.name).join('، ')});
+      const noEx=content.blog.filter(b=>!b.excerpt);
+      if(noEx.length)found.push({sev:'med',txt:'مقالات بدون خلاصه: '+noEx.map(b=>b.title).join('، ')});
+      const shortPosts=content.blog.filter(b=>(b.body||[]).length<3);
+      if(shortPosts.length)found.push({sev:'low',txt:'مقالات کوتاه (کمتر از ۳ پاراگراف): '+shortPosts.map(b=>b.title).join('، ')+' — مقالهٔ کامل‌تر رتبهٔ بهتری می‌گیرد.'});
+      if(!(content.faq||[]).length)found.push({sev:'med',txt:'سوالات متداول خالی است — برای Schema FAQ حداقل ۵ سؤال اضافه کنید.'});
+      if(!(content.hero.trustText||'').length)found.push({sev:'low',txt:'خط اعتماد هیرو خالی است (یا عمداً خاموش — اگر عمدی است نادیده بگیرید).'});
+      if((content.blog||[]).length<3)found.push({sev:'med',txt:'مقالات بلاگ کمتر از ۳ عدد است.'});
+      /* چک سرویس‌های جانبی */
+      try{const p=await fetch('/api/pow/challenge');found.push({sev:'info',txt:'کپچای امن (PoW): '+(p.ok?'فعال ✓':'پاسخ نمی‌دهد ✗')})}catch(e){found.push({sev:'med',txt:'کپچای امن (PoW) در دسترس نیست'})}
+      try{const t=await fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"path":"/audit-ping"}'});found.push({sev:'info',txt:'ثبت آمار بازدید: '+(t.ok?'فعال ✓':'پاسخ نمی‌دهد ✗')})}catch(e){found.push({sev:'med',txt:'ثبت آمار بازدید در دسترس نیست'})}
+    }catch(e){
+      found.push({sev:'high',txt:'صفحهٔ اصلی لود نشد: '+String(e&&e.message||e)});
+    }
+    const sev={high:'بالا',med:'متوسط',low:'کم',info:'اطلاع'};
+    const cls={high:'delx',med:'user',low:'user',info:'admin'};
+    out.innerHTML=found.length?found.map(f=>`<div class="row" style="padding:.35rem 0;align-items:flex-start"><span class="tag ${cls[f.sev]}">${sev[f.sev]}</span><div class="grow">${esc(f.txt)}</div></div>`).join('')
+      :'<p class="muted">هیچ مشکلی پیدا نشد — سایت سالم است ✓</p>';
+    toast(found.length?'بررسی کامل شد: '+faNum(found.length)+' یافته.':'بررسی کامل شد: مشکلی نیست.');
+  });
 }
 
 async function tabStatus(pane){

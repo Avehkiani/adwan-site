@@ -157,16 +157,23 @@ html[data-theme="dark"] #themeBtn .sun{opacity:0;transform:rotate(90deg) scale(.
 .user-menu button svg,.user-menu a svg{width:16px;height:16px;color:var(--muted)}
 /* منوی موبایل */
 #menuBtn{display:none}
-/* منوی موبایل: نوار آیکونی همیشه‌نمایان زیر نوار آدوان */
-.mnav{display:none;background:color-mix(in srgb,var(--card) 96%,transparent);border-top:1px solid var(--border);box-shadow:var(--shadow-sm);padding:.4rem .6rem calc(.4rem + env(safe-area-inset-bottom));justify-content:space-around;gap:.2rem;overflow-x:auto}
-.mnav a{padding:.45rem .65rem;border-radius:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.6rem;min-width:54px;flex:none}
-.mnav a:hover,.mnav a.active{background:var(--soft);color:var(--accent-text)}
-.mnav a svg{width:19px;height:19px;color:var(--accent)}
+/* منوی موبایل: تب‌بار حرفه‌ای ثابت در پایین صفحه — فقط موبایل؛ هدر بالا بدون منو */
+.mnav{display:none;position:fixed;bottom:0;inset-inline:0;z-index:70;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);box-shadow:0 -6px 24px var(--scrim);padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom));justify-content:space-around;gap:.2rem}
+.mnav a{flex:1;max-width:78px;padding:.42rem .3rem;border-radius:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.58rem;color:var(--muted);transition:color .2s,background .2s}
+.mnav a svg{width:20px;height:20px}
+.mnav a.active{color:var(--accent-text)}
+.mnav a.active svg{color:var(--accent)}
+.mnav a.active::after{content:'';width:16px;height:3px;border-radius:3px;background:var(--grad);margin-top:1px}
 @media (max-width:920px){
   nav#mainnav{display:none}
   .mnav{display:flex}
   #menuBtn{display:none}
   .actions .kbd{display:none}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  #topBtn{bottom:calc(58px + env(safe-area-inset-bottom) + .8rem);inset-inline-end:1.1rem}
+  #chatFab{bottom:calc(58px + env(safe-area-inset-bottom) + .8rem)}
+  #chatPanel{bottom:calc(58px + env(safe-area-inset-bottom) + 4.6rem)}
+  .scroll-hint{display:none}
 }
 @media (max-width:430px){
   .user-chip>span:not(.avatar){display:none}
@@ -226,47 +233,53 @@ section{padding-block:clamp(4rem,9vw,7rem);position:relative}
 .trust-text b{color:var(--text)}
 .trust-stars{display:inline-flex;gap:2px;color:var(--accent)}
 .trust-stars svg{width:14px;height:14px}
-/* منظومهٔ آدوان: صفحهٔ مداری سه‌بعدی (سطح شیب‌دار ecliptic) + هستهٔ پالس‌دار — فقط transform، سبک روی GPU */
+/* منظومهٔ آدوان: نمای بالا (نقشهٔ منظومه) — حلقه‌های متحدالمرکز منظم، بدون همپوشانی؛ هستهٔ پالس‌دار */
 .scene-wrap{position:relative;display:grid;place-items:center;min-height:min(420px,58vw)}
-.scene{perspective:1150px;width:min(360px,72vw);aspect-ratio:1;transition:transform .3s cubic-bezier(.3,.8,.4,1);will-change:transform}
-.system{--tilt:56deg;position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.sys-plane{position:absolute;inset:0;transform:rotateX(var(--tilt));transform-style:preserve-3d;animation:planeWobble 16s ease-in-out infinite}
-@keyframes planeWobble{0%,100%{transform:rotateX(var(--tilt)) rotateZ(0deg)}50%{transform:rotateX(calc(var(--tilt) - 4deg)) rotateZ(2.5deg)}}
+.scene{width:min(360px,72vw);aspect-ratio:1;transition:transform .3s cubic-bezier(.3,.8,.4,1);will-change:transform}
+.system{--tilt:0deg;position:relative;width:100%;height:100%}
+.sys-plane{position:absolute;inset:0}
 .sys-core{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
-.core-halo{position:absolute;width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 34%,transparent) 0%,transparent 65%);animation:haloPulse 3.4s ease-in-out infinite;filter:blur(2px)}
-@keyframes haloPulse{0%,100%{scale:1;opacity:.55}50%{scale:1.35;opacity:.95}}
-.core-star{position:relative;width:24%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(.72rem,1.9vw,.95rem);color:#fff;letter-spacing:.02em;background:radial-gradient(circle at 32% 30%,#ffffff 0%,var(--accent) 46%,var(--accent-2) 100%);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent),0 0 64px color-mix(in srgb,var(--accent-2) 26%,transparent),inset 0 -6px 14px color-mix(in srgb,var(--accent-2) 45%,transparent);animation:corePulse 2.6s ease-in-out infinite}
+.core-halo{position:absolute;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 30%,transparent) 0%,transparent 65%);animation:haloPulse 3.4s ease-in-out infinite;filter:blur(2px)}
+@keyframes haloPulse{0%,100%{scale:1;opacity:.5}50%{scale:1.3;opacity:.9}}
+.core-star{position:relative;width:23%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(.7rem,1.8vw,.92rem);color:#fff;letter-spacing:.02em;background:radial-gradient(circle at 32% 30%,#ffffff 0%,var(--accent) 46%,var(--accent-2) 100%);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent),0 0 64px color-mix(in srgb,var(--accent-2) 26%,transparent),inset 0 -6px 14px color-mix(in srgb,var(--accent-2) 45%,transparent);animation:corePulse 2.6s ease-in-out infinite}
 @keyframes corePulse{0%,100%{box-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent),0 0 64px color-mix(in srgb,var(--accent-2) 26%,transparent),inset 0 -6px 14px color-mix(in srgb,var(--accent-2) 45%,transparent)}50%{box-shadow:0 0 38px color-mix(in srgb,var(--accent) 80%,transparent),0 0 110px color-mix(in srgb,var(--accent-2) 45%,transparent),inset 0 -6px 14px color-mix(in srgb,var(--accent-2) 45%,transparent);scale:1.07}}
-.core-ring{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);animation:coreRing 3.4s ease-out infinite}
+.core-ring{position:absolute;width:31%;aspect-ratio:1;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 38%,transparent);animation:coreRing 3.4s ease-out infinite}
 .core-ring.r2{animation-delay:1.13s}
 .core-ring.r3{animation-delay:2.26s}
-@keyframes coreRing{0%{scale:.9;opacity:.85}100%{scale:2.6;opacity:0}}
+@keyframes coreRing{0%{scale:.9;opacity:.85}100%{scale:2.5;opacity:0}}
 .orbit{position:absolute;border:1px dashed color-mix(in srgb,var(--border-2) 70%,transparent);border-radius:50%;animation:orbitSpin linear infinite;will-change:rotate}
 @keyframes orbitSpin{from{rotate:var(--a0,0deg)}to{rotate:calc(var(--a0,0deg) + 360deg)}}
-.orbit .sat{--a0:0deg;position:absolute;top:0;left:50%;translate:-50% -50%;display:grid;place-items:center;width:32px;height:32px;border-radius:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--border-2);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer;animation:orbitSpin linear infinite;animation-direction:reverse;transform:rotateX(calc(var(--tilt)*-1));transition:border-color .25s,box-shadow .25s;padding:0}
-.orbit .sat svg{width:18px;height:18px}
-.orbit .sat:hover{border-color:var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.orbit .sat{--a0:0deg;position:absolute;top:0;left:50%;translate:-50% -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border-2);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer;animation:orbitSpin linear infinite;animation-direction:reverse;transition:border-color .25s,box-shadow .25s;padding:0}
+.orbit .sat svg{width:17px;height:17px}
+.orbit .sat:hover{border-color:var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent);z-index:4}
 .orbit .sat::after{content:attr(data-name);position:absolute;top:112%;left:50%;translate:-50% 0;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--border);color:var(--text);font-size:.62rem;font-weight:800;padding:.15rem .5rem;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
 .orbit .sat:hover::after,.orbit .sat:focus-visible::after{opacity:1}
 .system-shadow{position:absolute;bottom:-7%;width:52%;height:24px;background:radial-gradient(ellipse,var(--scrim) 0%,transparent 70%);filter:blur(8px);opacity:.4}
 /* توقف چرخش برای صرفه‌جویی: خارج از دید یا تب غیرفعال */
-.system.hold .orbit,.system.hold .sat,.system.hold .core-star,.system.hold .core-ring,.system.hold .core-halo,.system.hold .sys-plane{animation-play-state:paused}
-html.no-anim .system .orbit,html.no-anim .system .sat,html.no-anim .system .core-star,html.no-anim .system .core-ring,html.no-anim .system .core-halo,html.no-anim .system .sys-plane{animation:none}
-/* لودر آماده‌سازی: منظومهٔ مینیاتوری — تا لود کامل (یا حداکثر ۴ ثانیه) */
-#bootLoader{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:1.3rem;transition:opacity .5s var(--ease-soft),visibility .5s}
+.system.hold .orbit,.system.hold .sat,.system.hold .core-star,.system.hold .core-ring,.system.hold .core-halo{animation-play-state:paused}
+html.no-anim .system .orbit,html.no-anim .system .sat,html.no-anim .system .core-star,html.no-anim .system .core-ring,html.no-anim .system .core-halo{animation:none}
+/* لودر آماده‌سازی: باریک و متمرکز — نام آدوان + شعار؛ پس از لود کامل با fade جمع می‌شود */
+#bootLoader{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-content:center;justify-items:center;transition:opacity .55s var(--ease-soft),visibility .55s}
 #bootLoader.off{opacity:0;visibility:hidden;pointer-events:none}
-.boot-system{position:relative;width:132px;height:132px;transform:rotateX(52deg);transform-style:preserve-3d;animation:bootSpin 7s linear infinite}
-@keyframes bootSpin{from{transform:rotateX(52deg) rotateZ(0deg)}to{transform:rotateX(52deg) rotateZ(360deg)}}
-.boot-core{position:absolute;inset:42%;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--accent) 45%,var(--accent-2));box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent),0 0 40px color-mix(in srgb,var(--accent-2) 30%,transparent);animation:corePulse 2.4s ease-in-out infinite}
+.boot-box{display:grid;justify-items:center;gap:.5rem;width:min(300px,80vw)}
+.boot-system{position:relative;width:104px;height:104px;animation:bootSpin 7s linear infinite}
+@keyframes bootSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.boot-name{font-size:1.45rem;font-weight:900;color:var(--text)}
+.boot-slogan{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center}
+.boot-bar{width:140px;height:3px;border-radius:3px;background:var(--soft);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:38%;border-radius:3px;background:var(--grad);animation:bootBar 1.2s ease-in-out infinite}
+@keyframes bootBar{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+.boot-core{position:absolute;inset:41%;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,var(--accent) 45%,var(--accent-2));box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent),0 0 40px color-mix(in srgb,var(--accent-2) 30%,transparent);animation:corePulse 2.4s ease-in-out infinite}
 .boot-o{position:absolute;border:1px dashed color-mix(in srgb,var(--border-2) 85%,transparent);border-radius:50%;animation:orbitSpin linear infinite}
-.boot-o.b1{inset:20%;animation-duration:3.2s}
+.boot-o.b1{inset:21%;animation-duration:3.2s}
 .boot-o.b2{inset:10%;animation-duration:5s}
 .boot-o.b3{inset:0;animation-duration:8s}
-.boot-o i{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.boot-o i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 html,body{overflow-x:clip}
-.boot-txt{font-size:.82rem;font-weight:700;color:var(--muted)}
 html.no-anim #bootLoader{display:none}
 /* ورود نرم کارت‌ها + صفحه‌بندی بلاگ */
+.ptags{display:flex;gap:.3rem;flex-wrap:wrap;margin:.45rem 0 0}
+.ptags .tagchip{font-size:.62rem;font-weight:800;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);border-radius:99px;padding:.12rem .55rem}
 .pop-in{animation:popIn .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 html.no-anim .pop-in{animation:none}
@@ -646,8 +659,12 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
 <a class="skip" href="#main">پرش به محتوای اصلی</a>
 <div id="progress" aria-hidden="true"></div>
 <div id="bootLoader" aria-hidden="true">
-  <div class="boot-system"><span class="boot-o b3"><i></i></span><span class="boot-o b2"><i></i></span><span class="boot-o b1"><i></i></span><span class="boot-core"></span></div>
-  <span class="boot-txt">آدوان در حال آماده‌سازی منظومه…</span>
+  <div class="boot-box">
+    <div class="boot-system"><span class="boot-o b3"><i></i></span><span class="boot-o b2"><i></i></span><span class="boot-o b1"><i></i></span><span class="boot-core"></span></div>
+    <b class="boot-name">آدوان</b>
+    <span class="boot-slogan" id="bootSlogan">مسیر شما به سوی آیندهٔ دیجیتال</span>
+    <span class="boot-bar"><i></i></span>
+  </div>
 </div>
 <header id="topbar">
   <div class="wrap">
@@ -695,7 +712,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
       </div>
       <div class="hero-trust">
         <span class="trust-stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span>
-        <p class="trust-text">مورد اعتماد <b>۱٬۲۰۰+ کسب‌وکار</b> · میانگین رضایت <b>۴٫۹ از ۵</b></p>
+        <p class="trust-text" id="trustLine"></p>
       </div>
     </div>
     <div class="scene-wrap">
@@ -992,6 +1009,27 @@ const animOff=()=>LOWBUDGET||isReduced()||prefs.anim===false;
 
 /* ---------- آیکون‌ها ---------- */
 const ICONS={
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+  bot:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M9 17h6"/>',
+  code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  mobile:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
+  server:'<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>',
+  wallet:'<path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 8h-6a2 2 0 0 0 0 4h6V8"/>',
+  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.5a1.9 1.9 0 0 0 1.9 1.5h8.2a1.9 1.9 0 0 0 1.9-1.5L21.5 7H6"/>',
+  headset:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/><path d="M20 20a3 3 0 0 1-3 3h-3"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/>',
+  gauge:'<path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  workflow:'<rect x="2" y="4" width="6" height="6" rx="1.5"/><rect x="16" y="14" width="6" height="6" rx="1.5"/><path d="M8 7h5a3 3 0 0 1 3 3v4"/>',
+  box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  terminal:'<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+  shieldcheck:'<path d="M12 22s8-3.6 8-10V5.8a1 1 0 0 0-.68-.95C17.6 4.1 14.9 3 12 3s-5.6 1.1-7.32 1.85A1 1 0 0 0 4 5.8V12c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+  feather:'<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5Z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
+  palette:'<circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2A10 10 0 0 0 2 12c0 5.5 4.5 10 10 10a2 2 0 0 0 2-2c0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3a2 2 0 0 1 2-2h2.4A6 6 0 0 0 22 10.5C22 5.8 17.5 2 12 2Z"/>',
   key:'<path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
   sparkles:'<path d="m12 3 1.9 5.7a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.7a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/><path d="M19 3v4M17 5h4"/>',
   cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
@@ -1036,7 +1074,7 @@ const I=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24
 /* ---------- محتوای پیش‌فرض سایت (قابل ویرایش از پنل مدیریت) ---------- */
 const DEFAULT_CONTENT = /*__CONTENT_START__*/{
   brand:{name:'آدوان',latin:'ADWAN.IR',tagline:'مسیر شما به سوی آیندهٔ دیجیتال',blurb:'آدوان؛ همراه هوشمند کسب‌وکار شما در مسیر رشد دیجیتال.'},
-  hero:{badge:'نسل تازهٔ محصولات هوشمند آدوان معرفی شد',title:'آیندهٔ کسب‌وکار شما، <span class="grad-text">یک مسیر هوشمند</span> است',lead:'از دستیارهای هوش مصنوعی تا زیرساخت ابری؛ آدوان ابزارهایی ساده، امن و مقیاس‌پذیر می‌سازد تا کسب‌وکار شما سریع‌تر رشد کند.',ctaA:'مشاهدهٔ محصولات',ctaB:'گفتگو با دستیار هوشمند'},
+  hero:{badge:'نسل تازهٔ محصولات هوشمند آدوان معرفی شد',trustText:'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**',title:'آیندهٔ کسب‌وکار شما، <span class="grad-text">یک مسیر هوشمند</span> است',lead:'از دستیارهای هوش مصنوعی تا زیرساخت ابری؛ آدوان ابزارهایی ساده، امن و مقیاس‌پذیر می‌سازد تا کسب‌وکار شما سریع‌تر رشد کند.',ctaA:'مشاهدهٔ محصولات',ctaB:'گفتگو با دستیار هوشمند'},
   about:{paras:['آدوان در سال ۱۳۹۷ با یک هدف ساده شروع شد: فناوری پیشرفته باید برای همهٔ کسب‌وکارها — از فروشگاه‌های کوچک تا سازمان‌های بزرگ — در دسترس و قابل فهم باشد. ما معتقدیم ابزار خوب، پیچیدگی را از مسیر شما برمی‌دارد، نه اینکه به آن اضافه کند.','امروز مجموعه‌ای از محصولات نرم‌افزاری، سرویس‌های ابری و راه‌حل‌های هوش مصنوعی ارائه می‌دهیم که روزانه هزاران کاربر به آن‌ها اعتماد می‌کنند. هر محصول با یک فلسفه طراحی شده: راه‌اندازی ساده، تجربه‌ای روان و پشتیبانی واقعی.','تیم ما از مهندسان، طراحان و متخصصان داده تشکیل شده که هر روز کنار مشتریان می‌نشینند تا مشکلات واقعی را بفهمند و برای آن‌ها راه‌حل بسازند.'],values:[{icon:'zap',title:'سادگی',text:'طراحی‌هایی که نیازی به کتابچهٔ راهنما ندارند؛ هر چیزی همان‌جایی است که انتظارش را دارید.'},{icon:'shield',title:'اعتماد',text:'امنیت و پایداری دو خط قرمز ماست. دادهٔ شما با بالاترین استانداردها محافظت می‌شود.'},{icon:'sparkles',title:'هوشمندی',text:'هوش مصنوعی را جایی به کار می‌بریم که واقعاً ارزش می‌سازد؛ نه صرفاً در شعارها.'}],stats:[{n:1200,s:'+',l:'مشتری فعال'},{n:98,s:'٪',l:'نرخ رضایت'},{n:7,s:'',l:'سال تجربه'},{n:24,s:'/۷',l:'پشتیبانی شبانه‌روزی'}]},
   products:[
     {id:'hooshban',name:'هوش‌بان',cat:'هوش مصنوعی',icon:'sparkles',badge:'محبوب‌ترین',tagline:'مغز متفکر تیم پشتیبانی و فروش شما',desc:'دستیار هوش مصنوعی‌ای که با دانش سازمان شما آموزش می‌بیند؛ به سؤالات مشتریان در لحظه پاسخ می‌دهد، درخواست‌ها را ثبت می‌کند و تیم فروش را در هر مرحله همراهی می‌کند.',features:['آموزش با داده‌های اختصاصی شما','پاسخ‌گویی شبانه‌روزی بدون وقفه','اتصال به سایت، واتساپ و تلگرام','گزارش تحلیلی از مکالمات و نرخ تبدیل'],price:'از ۴٬۹۰۰٬۰۰۰ تومان / ماه'},
@@ -1163,12 +1201,14 @@ const productIcon=(p,size=26)=>(p&&p.iconImg)
   ?`<img class="picon" src="${esc(p.iconImg)}" alt="" width="${size}" height="${size}" loading="lazy">`
   :I((p&&p.icon)||'cpu',size);
 function productCardHtml(p,showBadge,idx){
+  const tags=(p.tags||[]).slice(0,3);
   return `<article class="card pcard tilt pop-in" style="--i:${idx||0}" data-id="${esc(p.id)}">
     <div class="glare" aria-hidden="true"></div>
-    ${showBadge&&p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}
+    ${showBadge&&(p.badge||(tags[0]||''))?`<span class="pbadge">${esc(p.badge||tags[0])}</span>`:''}
     <div class="ptile">${productIcon(p)}</div>
     <h3>${esc(p.name)}</h3>
     <p class="ptag">${esc(p.tagline||'')}</p>
+    ${tags.length>1?`<div class="ptags">${tags.map(t=>`<span class="tagchip">${esc(t)}</span>`).join('')}</div>`:''}
     <p class="pdesc">${esc(p.desc||'')}</p>
     <ul class="pfeat">${(p.features||[]).slice(0,4).map(f=>`<li>${I('check',14)}<span>${esc(f)}</span></li>`).join('')}</ul>
     <div class="pfoot"><span class="pprice">${esc(faDigits(p.price||''))}</span><button class="btn btn-soft btn-sm" data-prod-open="${esc(p.id)}">جزئیات ${I('arrow',15)}</button></div>
@@ -1177,9 +1217,9 @@ function productCardHtml(p,showBadge,idx){
 function renderProducts(){
   const grid=byId('productsGrid');if(!grid)return;
   const q=norm(prodQuery);
-  let list=content.products.filter(p=>prodFilter==='همه'||p.cat===prodFilter);
-  if(q)list=list.filter(p=>norm([p.name,p.tagline,p.desc,(p.features||[]).join(' ')].join(' ')).includes(q));
-  const badgeId=(list.find(p=>p.badge)||{}).id;
+  let list=content.products.filter(p=>p.enabled!==false&&(prodFilter==='همه'||p.cat===prodFilter));
+  if(q)list=list.filter(p=>norm([p.name,p.tagline,p.desc,(p.features||[]).join(' '),(p.tags||[]).join(' ')].join(' ')).includes(q));
+  const badgeId=(list.find(p=>p.badge||(p.tags||[]).length)||{}).id;
   grid.innerHTML=list.length?list.map((p,idx)=>productCardHtml(p,p.id===badgeId,idx)).join(''):
     `<div class="empty-state">${I('search',44)}<b>موردی یافت نشد</b>عبارت دیگری جستجو کنید یا فیلتر را بردارید.</div>`;
   attachTilt(grid);
@@ -1225,7 +1265,7 @@ let blogPage=1;
 const BLOG_PER=3;
 function renderBlog(){
   const grid=byId('blogGrid');if(!grid)return;
-  const all=content.blog||[],pages=Math.max(1,Math.ceil(all.length/BLOG_PER));
+  const all=(content.blog||[]).filter(b=>b.enabled!==false),pages=Math.max(1,Math.ceil(all.length/BLOG_PER));
   if(blogPage>pages)blogPage=pages;if(blogPage<1)blogPage=1;
   grid.innerHTML=all.slice((blogPage-1)*BLOG_PER,blogPage*BLOG_PER).map((b,i)=>`<article class="card bcard pop-in" style="--i:${i}" data-post="${esc(b.id)}" tabindex="0" role="button" aria-label="مطالعهٔ مقاله: ${esc(b.title)}">
     <div class="bmedia"><span class="bcat">${esc(b.cat||'')}</span>${I(b.icon||'file',44)}</div>
@@ -1248,7 +1288,7 @@ function openPost(id){
   openModal('postModal');
 }
 function renderFaq(){
-  byId('faqList').innerHTML=(content.faq||[]).map((f,i)=>`<div class="acc" id="faq-${i}">
+  byId('faqList').innerHTML=(content.faq||[]).filter(f=>f.enabled!==false).map((f,i)=>`<div class="acc" id="faq-${i}">
     <h3 style="margin:0"><button class="acc-btn" aria-expanded="false" aria-controls="faq-p-${i}"><span>${esc(f.q)}</span><span class="chev">${I('compass',16)}</span></button></h3>
     <div class="acc-panel" id="faq-p-${i}" role="region"><div><p>${esc(f.a)}</p></div></div></div>`).join('');
   $$('#faqList .acc-btn').forEach(btn=>{
@@ -1277,14 +1317,30 @@ function renderFooter(){
   try{const y=new Intl.DateTimeFormat('fa-IR',{year:'numeric'}).format(new Date());byId('copyright').textContent=`© ${y} ${content.brand.name} — تمامی حقوق محفوظ است.`}catch(e){}
 }
 function renderBrand(){
-  const b=content.brand||{};
+  const b=content.brand||{},h=content.hero||{};
   byId('brandName').textContent=b.name||'';
   byId('brandLatin').textContent=b.latin||'';
-  byId('heroBadge').textContent=b.tagline?content.hero.badge||'':(content.hero.badge||'');
-  byId('heroTitle').innerHTML=content.hero.title||'';
-  byId('heroLead').textContent=content.hero.lead||'';
-  byId('ctaA').childNodes[0].textContent=content.hero.ctaA||'مشاهدهٔ محصولات';
+  /* بج هیرو: اگر متنش خالی/غیرفعال بود کلاً پنهان می‌شود */
+  const badgeEl=byId('heroBadge');
+  const badgeTxt=h.showBadge===false?'':(h.badge||'');
+  const badgeWrap=badgeEl.closest('.hero-badge');
+  badgeEl.textContent=badgeTxt;
+  if(badgeWrap)badgeWrap.style.display=badgeTxt?'':'none';
+  byId('heroTitle').innerHTML=h.title||'';
+  byId('heroLead').textContent=h.lead||'';
+  byId('ctaA').childNodes[0].textContent=h.ctaA||'مشاهدهٔ محصولات';
+  /* خط اعتماد: کاملاً از پنل مدیریت‌پذیر — اطلاعات نمایشی ثابت نیست */
+  const tl=byId('trustLine');
+  const trustTxt=h.trustEnabled===false?'':(h.trustText||'');
+  tl.innerHTML=trustTxt?escHtmlBold(trustTxt):'';
+  tl.style.display=trustTxt?'':'none';
+  /* شعار لودر هم از پنل */
+  const bs=byId('bootSlogan');if(bs)bs.textContent=h.slogan||'مسیر شما به سوی آیندهٔ دیجیتال';
   document.title=`${b.name||'آدوان'} | ${b.tagline||''}`;
+}
+/* «مورد اعتماد **۱٬۲۰۰+** …» — بولد با نشانه‌گذاری سادهٔ **…** که مدیر می‌نویسد */
+function escHtmlBold(t){
+  return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 }
 function renderAll(){
   renderBrand();renderFilters();renderProducts();renderSystem();renderAbout();renderBlog();renderFaq();renderContact();renderFooter();initStagger();
@@ -1407,12 +1463,12 @@ function initSystemPerf(){
 /* ساخت مدارهای منظومه از محصولات پنل — قانون کپلر: T ∝ a^۱٫۵ (مثل منظومه شمسی، مقیاس‌شده) */
 function renderSystem(){
   const host=byId('orbits');if(!host)return;
-  const prods=(content.products||[]).slice(0,7);
+  const prods=(content.products||[]).filter(p=>p.enabled!==false).slice(0,7);
   const n=prods.length;if(!n){host.innerHTML='';return}
   host.innerHTML=prods.map((p,i)=>{
-    const inset=(n-1-i)*9;                 /* فاصلهٔ یکنواخت حلقه‌ها؛ اولین محصول داخلی‌ترین مدار */
+    const inset=(n-1-i)*10;                /* گام ۱۰٪: فاصلهٔ حلقه‌ها همیشه ≥ اندازهٔ قمر → بدون همپوشانی */
     const r=100-inset;                     /* قطر نسبی مدار */
-    const r0=100-9*(n-1);                  /* قطر داخلی‌ترین مدار */
+    const r0=100-10*(n-1);                 /* قطر داخلی‌ترین مدار */
     const dur=Math.max(10,Math.round(14*Math.pow(r/r0,1.5))); /* قانون کپلر T∝a^1.5: داخلی‌ترین ۱۴ ثانیه */
     const ang=Math.round(i*137.5);         /* زاویهٔ طلایی: پخش‌شدن یکنواخت از همان ابتدا */
     return `<div class="orbit" style="--a0:${ang}deg;inset:${inset}%;animation-duration:${dur}s"><button type="button" class="sat" data-name="${esc(p.name)}" data-prod-open="${esc(p.id)}" style="animation-duration:${dur}s" aria-label="محصول ${esc(p.name)}" title="${esc(p.name)}">${productIcon(p,18)}</button></div>`;
@@ -2149,7 +2205,36 @@ function showTyping(){
   log.append(t);log.scrollTop=log.scrollHeight;
   return t;
 }
-function replyTo(text){
+/* ---------- پاسخ دستیار: اول تلاش با هوش مصنوعی واقعی (سرور آدوان)؛ بدون کلید/قطعی شبکه → موتور محلی ---------- */
+const CHAT_HISTORY=[];
+async function replyTo(text){
+  const t=showTyping();
+  try{
+    const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),25000);
+    const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({message:text,history:CHAT_HISTORY.slice(-8)})});
+    const out=await r.json().catch(()=>({}));
+    if(r.ok&&out.reply){
+      t.remove();
+      CHAT_HISTORY.push({role:'user',content:text},{role:'assistant',content:out.reply});
+      if(CHAT_HISTORY.length>16)CHAT_HISTORY.splice(0,CHAT_HISTORY.length-16);
+      /* پیشنهاد محصول: الگوی [پیشنهاد: نام] که سرور در پاسخ می‌گذارد به دکمهٔ بازکردن محصول تبدیل می‌شود */
+      let html=out.reply;
+      const acts=[];
+      (html.match(/\[پیشنهاد:\s*([^\]]+)\]/g)||[]).forEach(s=>{
+        const nm=s.replace(/\[پیشنهاد:\s*([^\]]+)\]/,'$1').trim();
+        const p=(content.products||[]).find(x=>norm(x.name)===norm(nm)||norm(x.name).includes(norm(nm)));
+        if(p&&!acts.some(a=>a.label===p.name))acts.push({label:p.name,run:()=>openProduct(p.id)});
+      });
+      html=html.replace(/\s*\[پیشنهاد:\s*[^\]]+\]\s*/g,' ');
+      botSay(html.trim(),acts);
+      return;
+    }
+  }catch(e){}
+  t.remove();
+  replyLocal(text);
+}
+function replyLocal(text){
   const q=norm(text);
   const u=currentUser();
   const productsBtns=()=>content.products.slice(0,4).map(p=>({label:p.name,run:()=>openProduct(p.id)}));

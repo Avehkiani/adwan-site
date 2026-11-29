@@ -1,5 +1,7 @@
 /* وارکر آدوان:
-   - fetch: سرو فایل‌های استاتیک (public) + APIهای خودمان (آمار، کپچای اثبات‌کار، تماس، خبرنامه)
+   - fetch: سرو فایل‌های استاتیک + APIها (آمار، کپچای PoW، تماس، خبرنامه، دستیار هوشمند LLM)
+   - سئو: تزریق متا/JSON-LD از محتوای دیتابیس در صفحهٔ اصلی + sitemap.xml پویا
+   - دیتابیس دوم (DB2_URL/DB2_KEY): آینهٔ داده‌های ثانویه (بازدید/پیام/ایمیل/خبرنامه)
    - email: دریافت ایمیل‌های support@adwan.ir و ثبت در support_inbox
 */
 import PostalMime from 'postal-mime';
@@ -40,8 +42,17 @@ async function isAdminUser(req, env) {
   } catch (e) { return false; }
 }
 
-/* ---------- کپچای ایرانی: اثبات کار (PoW) — پیداکردن suffixای که sha256 با صفرهای hex شروع شود ---------- */
-const POW_DIFF = 4; // ۴ صفر hex ≈ ۱۶ بیت؛ میانگین ~۶۵هزار هش ≈ زیر ۲ ثانیه در موبایل
+/* ---------- دیتابیس دوم (آینهٔ داده‌های ثانویه) — فقط اگر DB2_URL/DB2_KEY ست شده باشد ---------- */
+function db2(env, path, opts = {}) {
+  if (!env.DB2_URL || !env.DB2_KEY) return Promise.resolve(null);
+  return fetch(env.DB2_URL + path, {
+    ...opts,
+    headers: { 'apikey': env.DB2_KEY, 'authorization': 'Bearer ' + env.DB2_KEY, 'content-type': 'application/json', ...(opts.headers || {}) }
+  }).catch(() => null);
+}
+
+/* ---------- کپچای ایرانی: اثبات کار (PoW) ---------- */
+const POW_DIFF = 4;
 async function powIssue(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || '';
   const nonce = crypto.randomUUID().replace(/-/g, '') + Date.now().toString(36);
@@ -50,7 +61,7 @@ async function powIssue(req, env) {
     headers: { 'prefer': 'resolution=merge-duplicates' },
     body: JSON.stringify([{ nonce, ip, difficulty: POW_DIFF, used: false }])
   });
-  if (Math.random() < 0.06) { // خانه‌تکانی: ~۶٪ صداهای هر درخواست، چالش‌های قدیمی را پاک می‌کنند
+  if (Math.random() < 0.06) {
     try { await sbRest(env, '/rest/v1/pow_challenges?created_at=lt.' + new Date(Date.now() - 864e5).toISOString(), { method: 'DELETE' }); } catch (e) {}
   }
   return j({ ok: true, nonce, difficulty: POW_DIFF });
@@ -69,8 +80,8 @@ async function powVerify(env, pow) {
   return null;
 }
 
-/* ---------- آمار بازدید: غنی‌سازی با داده‌های جغرافیایی کلادفلر ---------- */
-async function track(req, env) {
+/* ---------- آمار بازدید + آینهٔ دیتابیس دوم ---------- */
+async function track(req, env, ctx) {
   try {
     const b = await req.json().catch(() => ({}));
     const cf = req.cf || {};
@@ -82,7 +93,7 @@ async function track(req, env) {
         if (u.ok) { const ud = await u.json(); if (ud && ud.id && UUID_RE.test(ud.id)) uid = ud.id; }
       } catch (e) {}
     }
-    const row = [{
+    const row = {
       path: String(b.path || '/').slice(0, 160),
       ref: String(b.ref || '').slice(0, 200),
       country: String(cf.country || '').slice(0, 8),
@@ -90,14 +101,16 @@ async function track(req, env) {
       ip: String(req.headers.get('cf-connecting-ip') || '').slice(0, 60),
       ua: String(req.headers.get('user-agent') || '').slice(0, 200),
       uid
-    }];
-    await sbRest(env, '/rest/v1/visits', { method: 'POST', body: JSON.stringify(row) });
+    };
+    const p1 = sbRest(env, '/rest/v1/visits', { method: 'POST', body: JSON.stringify([row]) }).catch(() => {});
+    const p2 = db2(env, '/rest/v1/visits', { method: 'POST', body: JSON.stringify([row]) });
+    if (ctx) { ctx.waitUntil(p1); ctx.waitUntil(p2); } else { await p1; await p2; }
     return j({ ok: true });
   } catch (e) { return j({ ok: true }); }
 }
 
-/* ---------- تماس/خبرنامه با گیت کپچا: بعد از اثبات کار به تابع edge خود سوپابیس واگذار می‌شود ---------- */
-async function contactProxy(req, env) {
+/* ---------- تماس/خبرنامه با گیت کپچا + آینهٔ دیتابیس دوم ---------- */
+async function contactProxy(req, env, ctx) {
   const b = await req.json().catch(() => null);
   if (!b || !b.type) return j({ error: 'bad_request' }, 400);
   const err = await powVerify(env, b.pow);
@@ -109,10 +122,17 @@ async function contactProxy(req, env) {
     body: JSON.stringify(payload)
   });
   let body = null; try { body = await r.json(); } catch (e) {}
+  if (r.ok) {
+    const mirror = payload.type === 'newsletter'
+      ? { email: String(payload.email || '').slice(0, 200) }
+      : { name: String(payload.name || '').slice(0, 120), contact: String(payload.contact || '').slice(0, 200), subject: String(payload.subject || '').slice(0, 200), message: String(payload.message || '').slice(0, 5000) };
+    const p = db2(env, '/rest/v1/' + (payload.type === 'newsletter' ? 'newsletter' : 'messages'), { method: 'POST', body: JSON.stringify([mirror]) });
+    if (ctx) ctx.waitUntil(p); else await p;
+  }
   return j(body || { ok: r.ok }, r.status);
 }
 
-/* ---------- ارسال خبرنامه از پنل (فقط ادمین) ---------- */
+/* ---------- ارسال خبرنامه از پنل (فقط ادمین) + آینه ---------- */
 async function newsletterSend(req, env) {
   if (!(await isAdminUser(req, env))) return j({ error: 'forbidden', detail: 'فقط مدیر مجاز است' }, 403);
   const b = await req.json().catch(() => null);
@@ -139,24 +159,148 @@ async function newsletterSend(req, env) {
         if (rr.ok) sent++; else failed++;
       } catch (e) { failed++; }
     }
+    detail = sent + ' ارسال موفق' + (failed ? '، ' + failed + ' ناموفق' : '');
   } else {
-    detail = 'کلید RESEND_API_KEY هنوز ست نشده است؛ خبر در آرشیو ذخیره شد. برای ارسال واقعی، کلید رایگان resend.com را بسازید و wrangler secret put RESEND_API_KEY بزنید.';
+    detail = 'کلید RESEND_API_KEY ست نشده است؛ خبر در آرشیو ذخیره شد.';
   }
-  await sbRest(env, '/rest/v1/newsletter_posts', {
-    method: 'POST',
-    body: JSON.stringify([{ subject, body, recipients: emails.length, status }])
-  });
+  const post = { subject, body, recipients: emails.length, status };
+  const p1 = sbRest(env, '/rest/v1/newsletter_posts', { method: 'POST', body: JSON.stringify([post]) }).catch(() => {});
+  const p2 = db2(env, '/rest/v1/newsletter_posts', { method: 'POST', body: JSON.stringify([post]) });
+  await p1; await p2;
   return j({ ok: true, subscribers: emails.length, sent, failed, status, detail });
+}
+
+/* ---------- دستیار هوشمند واقعی (LLM) — فقط دربارهٔ آدوان ---------- */
+const chatRate = new Map(); // سقف نرخ بر حسب IP (بهترین تلاش در هر isolate)
+function rateOK(ip) {
+  const now = Date.now(), win = 5 * 60e3, cap = 12;
+  const arr = (chatRate.get(ip) || []).filter(t => now - t < win);
+  if (arr.length >= cap) { chatRate.set(ip, arr); return false; }
+  arr.push(now); chatRate.set(ip, arr);
+  if (chatRate.size > 5000) chatRate.clear();
+  return true;
+}
+async function fetchSiteContent(env) {
+  try {
+    const r = await sbRest(env, '/rest/v1/site_content?select=data&id=eq.main');
+    if (!r.ok) return null;
+    const rows = await r.json();
+    return (Array.isArray(rows) && rows[0] && rows[0].data) || null;
+  } catch (e) { return null; }
+}
+const trunc = (s, n) => String(s || '').slice(0, n);
+async function apiChat(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || 'x';
+  if (!rateOK(ip)) return j({ error: 'rate_limited', detail: 'پیام‌های شما زیاد بوده؛ چند دقیقه بعد تلاش کنید.' }, 429);
+  const key = env.LLM_API_KEY;
+  if (!key) return j({ error: 'no_key' }, 503);
+  const b = await req.json().catch(() => null);
+  if (!b || !b.message) return j({ error: 'bad_request' }, 400);
+  const c = await fetchSiteContent(env);
+  const products = ((c && c.products) || []).filter(p => p.enabled !== false).slice(0, 10)
+    .map(p => ({ name: p.name, tagline: p.tagline, desc: trunc(p.desc, 200), price: p.price, tags: (p.tags || []).slice(0, 4) }));
+  const faqs = ((c && c.faq) || []).filter(f => f.enabled !== false).slice(0, 12).map(f => ({ q: trunc(f.q, 120), a: trunc(f.a, 300) }));
+  const contact = (c && c.contact) || {};
+  const brand = (c && c.brand) || {};
+  const sys = `تو «دستیار آدوان» هستی؛ همکار بخش فروش و پشتیبانی سایت ${brand.name || 'آدوان'} (adwan.ir).
+فقط دربارهٔ اطلاعات همین سایت پاسخ بده: محصولات، قیمت‌ها، ویژگی‌ها، تست رایگان/دمو، راه‌های تماس، مقالات بلاگ و سوالات متداول.
+
+دادهٔ به‌روز سایت (فقط از این‌ها استفاده کن؛ چیزی از خودت جعل نکن):
+[برند] ${trunc(JSON.stringify({ name: brand.name, tagline: brand.tagline }), 200)}
+[تماس] ${trunc(JSON.stringify(contact), 400)}
+[محصولات] ${trunc(JSON.stringify(products), 3600)}
+[سوالات متداول] ${trunc(JSON.stringify(faqs), 2400)}
+
+قواعد پاسخ:
+- فارسی، حرفه‌ای و گرم؛ حداکثر ۵-۶ خط.
+- اگر سؤال خارج از حوزهٔ آدوان بود، مودبانه بگو فقط دربارهٔ آدوان و محصولاتش می‌توانی کمک کنی و یکی از موضوعات بالا را پیشنهاد بده.
+- اگر یکی از محصولات بالا مرتبط بود، در پایان خط جدید بنویس: [پیشنهاد: نام دقیق محصول]`;
+  const msgs = [{ role: 'system', content: sys }];
+  for (const m of (Array.isArray(b.history) ? b.history.slice(-8) : [])) {
+    if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') msgs.push({ role: m.role, content: trunc(m.content, 1200) });
+  }
+  msgs.push({ role: 'user', content: trunc(String(b.message), 1200) });
+  const base = (env.LLM_BASE || 'https://open.bigmodel.cn/api/paas/v4').replace(/\/$/, '');
+  const model = env.LLM_MODEL || 'glm-4-flash';
+  const rr = await fetch(base + '/chat/completions', {
+    method: 'POST',
+    headers: { 'authorization': 'Bearer ' + key, 'content-type': 'application/json' },
+    body: JSON.stringify({ model, messages: msgs, temperature: 0.4, max_tokens: 700 })
+  });
+  if (!rr.ok) return j({ error: 'llm_error', detail: 'پاسخ از سرویس هوش مصنوعی نیامد (' + rr.status + ')' }, 502);
+  const out = await rr.json().catch(() => null);
+  const reply = out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content;
+  if (!reply) return j({ error: 'llm_empty' }, 502);
+  return j({ reply: String(reply).slice(0, 2500), llm: true });
+}
+
+/* ---------- سئو: خواندن متا از محتوا + تزریق در HTML + JSON-LD + sitemap پویا ---------- */
+function seoData(c) {
+  const brand = (c && c.brand) || {}, hero = (c && c.hero) || {}, seo = (c && c.seo) || {};
+  const site = 'https://adwan.ir';
+  const title = seo.title || `${brand.name || 'آدوان'} | ${brand.tagline || 'مسیر شما به سوی آیندهٔ دیجیتال'}`;
+  let desc = seo.description || hero.lead || '';
+  if (!desc && c && c.products && c.products.length) desc = c.products.slice(0, 3).map(p => p.tagline).join('؛ ');
+  desc = trunc(desc.replace(/\s+/g, ' ').trim(), 165);
+  const keywords = seo.keywords || '';
+  return { site, title, desc, keywords, brand, hero, c: c || {} };
+}
+function jsonLd(s) {
+  const prods = (s.c.products || []).filter(p => p.enabled !== false);
+  const faqs = (s.c.faq || []).filter(f => f.enabled !== false).slice(0, 14);
+  const graph = [
+    { '@type': 'Organization', '@id': s.site + '/#org', name: s.brand.name || 'آدوان', url: s.site, logo: s.site + '/icons/icon-512.png', description: trunc(s.desc, 160) },
+    { '@type': 'WebSite', '@id': s.site + '/#site', url: s.site, name: s.brand.name || 'آدوان', inLanguage: 'fa-IR', publisher: { '@id': s.site + '/#org' } },
+    { '@type': 'ItemList', '@id': s.site + '/#products', name: 'محصولات آدوان', itemListElement: prods.slice(0, 12).map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, description: trunc(p.desc || p.tagline || '', 200), url: s.site + '/#products' } })) }
+  ];
+  if (faqs.length) graph.push({ '@type': 'FAQPage', '@id': s.site + '/#faq', mainEntity: faqs.map(f => ({ '@type': 'Question', name: trunc(f.q, 140), acceptedAnswer: { '@type': 'Answer', text: trunc(f.a, 500) } })) });
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+async function htmlWithSEO(request, env, ctx) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
+  let html = await res.text();
+  try {
+    const c = await fetchSiteContent(env);
+    const s = seoData(c);
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${s.title}</title>`);
+    html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${s.desc}">`);
+    if (s.keywords) html = html.replace(/<meta name="robots"/, `<meta name="keywords" content="${s.keywords}">\n<meta name="robots"`);
+    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${s.title}">`);
+    html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${s.desc}">`);
+    const ld = `<script type="application/ld+json">${JSON.stringify(jsonLd(s))}<\/script>`;
+    html = html.replace('</head>', ld + '\n</head>');
+    const out = new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
+    return out;
+  } catch (e) {
+    return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+}
+async function sitemapXML(env) {
+  const c = await fetchSiteContent(env);
+  const s = seoData(c);
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const urls = ['/', '/#about', '/#products', '/#blog', '/#faq', '/#contact'];
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${s.site}${u}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>${u === '/' ? '1.0' : '0.7'}</priority></url>`).join('\n')}
+</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname === '/api/track' && request.method === 'POST') return track(request, env);
+    if (url.pathname === '/api/track' && request.method === 'POST') return track(request, env, ctx);
     if (url.pathname === '/api/pow/challenge') return powIssue(request, env);
-    if (url.pathname === '/api/contact' && request.method === 'POST') return contactProxy(request, env);
+    if (url.pathname === '/api/contact' && request.method === 'POST') return contactProxy(request, env, ctx);
     if (url.pathname === '/api/newsletter/send' && request.method === 'POST') return newsletterSend(request, env);
+    if (url.pathname === '/api/chat' && request.method === 'POST') return apiChat(request, env);
+    if (url.pathname === '/api/chat') return j({ llm: !!env.LLM_API_KEY });
+    if (url.pathname === '/sitemap.xml') return sitemapXML(env);
+    /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
+    const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&
+      (request.headers.get('accept') || '').includes('text/html');
+    if (isPage) return htmlWithSEO(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
 
@@ -165,26 +309,19 @@ export default {
       const raw = await new Response(message.raw).arrayBuffer();
       const m = await PostalMime.parse(raw);
       const fromAddr = (m.from && m.from.address) || message.from || '';
-      const row = [{
+      const row = {
         from_email: String(fromAddr).slice(0, 200),
         from_name: String((m.from && m.from.name) || '').slice(0, 200),
         subject: String(m.subject || '(بدون موضوع)').slice(0, 300),
         body: String(m.text || (m.html ? m.html.replace(/<[^>]+>/g, ' ') : '')).slice(0, 20000),
         read: false
-      }];
-      ctx.waitUntil((async () => {
-        const res = await fetch(env.SB_URL + '/rest/v1/support_inbox', {
-          method: 'POST',
-          headers: {
-            'apikey': env.SB_KEY,
-            'authorization': 'Bearer ' + env.SB_KEY,
-            'content-type': 'application/json',
-            'prefer': 'return=minimal'
-          },
-          body: JSON.stringify(row)
-        });
-        if (!res.ok) console.error('support_inbox insert failed:', res.status, (await res.text()).slice(0, 300));
-      })());
+      };
+      const p1 = sbRest(env, '/rest/v1/support_inbox', { method: 'POST', body: JSON.stringify([row]) })
+        .then(r => { if (!r.ok) console.error('support_inbox insert failed:', r.status); })
+        .catch(() => {});
+      const p2 = db2(env, '/rest/v1/support_inbox', { method: 'POST', body: JSON.stringify([row]) });
+      ctx.waitUntil(p1);
+      ctx.waitUntil(p2);
     } catch (e) {
       console.error('email handler error:', e && e.message);
     }
