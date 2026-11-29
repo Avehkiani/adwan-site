@@ -286,9 +286,9 @@ html:not([data-theme]) .scene{--hz:165px}
 .pw-eye{position:absolute;inset-inline-end:.4rem;top:50%;translate:0 -50%;display:grid;place-items:center;width:2.15rem;height:2.15rem;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:color .18s,background .18s}
 .pw-eye:hover,.pw-eye.on{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .pw-eye svg{width:17px;height:17px}
-/* ---------- سیستم reveal (ورود تدریجی با اسکرول) — حالت مخفی فقط وقتی JS فعال است ---------- */
-.reveal,[data-stagger]>*{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease-soft),transform .7s var(--ease-soft),filter .7s var(--ease-soft)}
-.reveal.in,[data-stagger]>.in{opacity:1;transform:none}
+/* ---------- سیستم reveal (ورود تدریجی با اسکرول) — JS کلاس in را به خود عنصر .reveal یا والدِ [data-stagger] می‌دهد ---------- */
+.reveal,[data-stagger]:not(.in)>*{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease-soft),transform .7s var(--ease-soft),filter .7s var(--ease-soft)}
+.reveal.in,[data-stagger].in>*{opacity:1;transform:none}
 html.no-anim .reveal,html.no-anim [data-stagger]>*{opacity:1;transform:none;transition:none}
 html.lite .reveal,html.lite [data-stagger]>*{opacity:1;transform:none;transition:none}
 /* ---------- پاراگراف‌های دربارهٔ ما: رنگ پیش‌فرض + انیمیشن‌های استاندارد ---------- */
