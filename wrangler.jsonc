@@ -1,10 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "adwan-site",
+  "main": "src/worker.js",
   "compatibility_date": "2025-01-01",
   // فقط فایل‌های استاتیک؛ no build
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     // html rendering: strict → index.html روی / سرو می‌شود
     "html_handling": "auto-trailing-slash"
   },

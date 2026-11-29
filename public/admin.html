@@ -121,7 +121,7 @@ const faNum=n=>fa(Number(n||0).toLocaleString('en-US'));
 const fdate=iso=>{try{return iso?new Date(iso).toLocaleDateString('fa-IR')+' — '+new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'—'}catch(e){return '—'}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌ها'],['users','کاربران'],['status','وضعیت'],['settings','تنظیمات']];
+const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌ها'],['inbox','صندوق پشتیبانی'],['users','کاربران'],['news','خبرنامه'],['status','وضعیت'],['settings','تنظیمات']];
 
 let ME=null, content=null, unread=0, tab='content';
 
@@ -333,7 +333,7 @@ function draw(){
     tab=b.dataset.tab;draw();
   });
   const pane=byId('pane');
-  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,users:tabUsers,status:tabStatus,settings:tabSettings})[tab](pane);
+  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,status:tabStatus,settings:tabSettings})[tab](pane);
 }
 
 /* ---------- تب محتوا ---------- */
@@ -661,7 +661,7 @@ async function tabUsers(pane){
       const bl=u.blocked_until?new Date(u.blocked_until):null;
       const active=bl&&bl>new Date();
       const forever=active&&bl.getFullYear()>2200;
-      const blTxt=forever?'مسدود دائمی':'مسدود تا '+faNum(bl.toLocaleDateString('fa-IR'));
+      const blTxt=active?(forever?'مسدود دائمی':'مسدود تا '+bl.toLocaleDateString('fa-IR')):'';
       return `<div class="row">
       <div class="grow"><b>${esc(u.full_name||'—')}</b><small dir="auto">${esc(u.email||'')}${u.created_at?' — '+esc(new Date(u.created_at).toLocaleDateString('fa-IR')):''}</small>${active?`<small><span class="tag blocked">⛔ ${esc(blTxt)}</span>${u.blocked_reason?`<span class="muted"> — ${esc(u.blocked_reason)}</span>`:''}</small>`:''}</div>
       <span class="tag ${u.role==='admin'?'admin':'user'}">${u.role==='admin'?'مدیر':'کاربر'}</span>
@@ -701,6 +701,77 @@ async function tabUsers(pane){
     if(error){toast('مسدودسازی ناموفق: '+error.message);sel.value='';return}
     toast(v==='lift'?'مسدودی حساب برداشته شد.':'حساب مسدود شد؛ در اولین درخواست کاربر، نشست او به‌صورت خودکار خاتمه می‌یابد.');
     draw();
+  }));
+}
+
+/* ---------- تب صندوق پشتیبانی: ایمیل‌های دریافتی از support@adwan.ir ---------- */
+async function tabInbox(pane){
+  pane.innerHTML='<h2>صندوق پشتیبانی</h2><p class="sub">در حال دریافت…</p>';
+  let rows,error;
+  try{const r=await sb.from('support_inbox').select('*').order('received_at',{ascending:false}).limit(200);rows=r.data;error=r.error}catch(e){error=e}
+  if(error||!rows){
+    pane.innerHTML=`<h2>صندوق پشتیبانی</h2><p class="sub">دریافت ناموفق بود: <span dir="ltr">${esc(String((error&&error.message)||error||''))}</span><br><small class="muted">اگر جدول ساخته نشده، اسکریپت SQL صندوق را در SQL Editor اجرا کنید و Email Routing دامنه را فعال کنید.</small></p>`;
+    return;
+  }
+  const unread=rows.filter(r=>!r.read).length;
+  pane.innerHTML=`<h2>صندوق پشتیبانی</h2><p class="sub">${faNum(rows.length)} نامه، ${faNum(unread)} خوانده‌نشده. ایمیلی که به support@adwan.ir برسد، همین‌جا ظاهر می‌شود؛ پاسخ هم با همان ایمیل خودتان از دکمهٔ «پاسخ» داده می‌شود.</p>
+  <div class="card" style="padding:.6rem">
+  ${rows.map(r=>`<div class="row" style="align-items:flex-start">
+    <div class="grow">
+      <b>${r.read?'':'<span class="tag admin">جدید</span> '}${esc(r.subject||'(بدون موضوع)')}</b>
+      <small dir="ltr" style="display:block;unicode-bidi:plaintext">${esc(r.from_name?r.from_name+' <'+r.from_email+'>':r.from_email)} — ${esc(new Date(r.received_at).toLocaleString('fa-IR'))}</small>
+      <p style="font-size:.82rem;line-height:1.9;color:var(--text);opacity:.88;white-space:pre-wrap;margin:.35rem 0 0">${esc((r.body||'').slice(0,1200))}${(r.body||'').length>1200?'…':''}</p>
+      <div class="actions" style="margin-top:.45rem">
+        <a class="btn sm primary" href="mailto:${esc(r.from_email)}?subject=${encodeURIComponent('پاسخ: '+(r.subject||'دریافت از سایت'))}">پاسخ</a>
+        ${r.read?'':`<button class="btn sm" data-read="${esc(r.id)}">علامت خوانده‌شده</button>`}
+        <button class="btn sm" data-del-inbox="${esc(r.id)}">حذف</button>
+      </div>
+    </div>
+  </div>`).join('')||'<p class="muted" style="padding:1rem">صندوق خالی است؛ به‌محض رسیدن اولین ایمیل اینجا نمایش داده می‌شود.</p>'}
+  </div>`;
+  $$('[data-read]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    const {error}=await sb.from('support_inbox').update({read:true}).eq('id',b.dataset.read);
+    if(error){toast('خطا: '+error.message);return}
+    draw();
+  }));
+  $$('[data-del-inbox]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    if(!confirm('این نامه حذف شود؟'))return;
+    const {error}=await sb.from('support_inbox').delete().eq('id',b.dataset.delInbox);
+    if(error){toast('خطا: '+error.message);return}
+    toast('حذف شد.');draw();
+  }));
+}
+
+/* ---------- تب خبرنامه ---------- */
+async function tabNews(pane){
+  pane.innerHTML='<h2>خبرنامه</h2><p class="sub">در حال دریافت…</p>';
+  let rows,error;
+  try{const r=await sb.from('newsletter').select('*').order('created_at',{ascending:false});rows=r.data;error=r.error}catch(e){error=e}
+  if(error||!rows){
+    pane.innerHTML=`<h2>خبرنامه</h2><p class="sub">دریافت ناموفق بود: <span dir="ltr">${esc(String((error&&error.message)||error||''))}</span></p>`;
+    return;
+  }
+  pane.innerHTML=`<h2>خبرنامه</h2><p class="sub">${faNum(rows.length)} مشترک. خروجی CSV بگیرید یا مشترک ناخواسته را حذف کنید.</p>
+  <div class="actions"><button class="btn primary sm" id="csvNews">دانلود CSV</button></div>
+  <div class="card" style="padding:.6rem">
+  ${rows.map(r=>`<div class="row">
+    <div class="grow"><b dir="ltr" style="unicode-bidi:plaintext">${esc(r.email)}</b><small>${esc(new Date(r.created_at).toLocaleDateString('fa-IR'))}</small></div>
+    <button class="btn sm" data-del-news="${esc(r.email)}">حذف</button>
+  </div>`).join('')||'<p class="muted" style="padding:1rem">هنوز مشتری ثبت نشده است.</p>'}
+  </div>`;
+  const csvBtn=byId('csvNews');
+  if(csvBtn)csvBtn.addEventListener('click',()=>{
+    const csv='email,created_at\n'+rows.map(r=>r.email+','+(r.created_at||'')).join('\n');
+    const a=document.createElement('a');
+    a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv);
+    a.download='newsletter.csv';a.click();
+    toast('خروجی CSV دانلود شد.');
+  });
+  $$('[data-del-news]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    if(!confirm(b.dataset.delNews+' از خبرنامه حذف شود؟'))return;
+    const {error}=await sb.from('newsletter').delete().eq('email',b.dataset.delNews);
+    if(error){toast('خطا: '+error.message);return}
+    toast('حذف شد.');draw();
   }));
 }
 
@@ -796,7 +867,7 @@ async function checkTurnstileKey(){
     const html=await res.text();
     const m=html.match(/TURNSTILE_SITEKEY\s*=\s*'([^']*)'/);
     if(!m)return {ok:false,label:'کلید عمومی Turnstile',detail:'در index.html پیدا نشد.'};
-    if(!m[1].trim())return {ok:false,label:'کلید عمومی Turnstile',detail:'خالی است؛ ویجت کپچا در فرم‌های ورود و تماس رندر نمی‌شود. مقدار TURNSTILE_SITEKEY را در public/index.html پر کنید.'};
+    if(!m[1].trim())return {ok:true,label:'کلید عمومی Turnstile',detail:'ست نشده — غیرفعال و کاملاً اختیاری؛ ورود، ثبت‌نام و تماس بدون کپچا هم درست کار می‌کنند. برای فعال‌سازی، مقدار TURNSTILE_SITEKEY را در public/index.html بگذارید.'};
     return {ok:true,label:'کلید عمومی Turnstile',detail:'ست شده ('+m[1].slice(0,6)+'…).'};
   }catch(e){
     return {ok:false,label:'کلید عمومی Turnstile',detail:'خواندن index.html ناموفق: '+String((e&&e.message)||e)};
