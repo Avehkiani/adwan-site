@@ -121,7 +121,7 @@ const faNum=n=>fa(Number(n||0).toLocaleString('en-US'));
 const fdate=iso=>{try{return iso?new Date(iso).toLocaleDateString('fa-IR')+' — '+new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'—'}catch(e){return '—'}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌ها'],['inbox','صندوق پشتیبانی'],['users','کاربران'],['news','خبرنامه'],['status','وضعیت'],['settings','تنظیمات']];
+const TABS=[['content','محتوای سایت'],['products','محصولات'],['blog','بلاگ'],['faq','سوالات متداول'],['messages','پیام‌های تماس'],['inbox','صندوق پشتیبانی'],['users','کاربران'],['news','خبرنامه'],['stats','آمار بازدید'],['status','وضعیت'],['settings','تنظیمات']];
 
 let ME=null, content=null, unread=0, tab='content';
 
@@ -333,7 +333,7 @@ function draw(){
     tab=b.dataset.tab;draw();
   });
   const pane=byId('pane');
-  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,status:tabStatus,settings:tabSettings})[tab](pane);
+  ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,stats:tabStats,status:tabStatus,settings:tabSettings})[tab](pane);
 }
 
 /* ---------- تب محتوا ---------- */
@@ -609,15 +609,15 @@ function tabFaq(pane){
 
 /* ---------- تب پیام‌ها ---------- */
 async function tabMessages(pane){
-  pane.innerHTML='<h2>پیام‌های دریافتی</h2><p class="sub">در حال دریافت…</p>';
+  pane.innerHTML='<h2>پیام‌های فرم تماس</h2><p class="sub">در حال دریافت…</p>';
   let rows,error;
   try{const r=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);rows=r.data;error=r.error}catch(e){error=e}
   if(error||!rows){
-    pane.innerHTML=`<h2>پیام‌های دریافتی</h2><p class="sub">دریافت ناموفق بود.<br><code class="muted">${esc(String((error&&error.message)||error||''))}</code></p>`;
+    pane.innerHTML=`<h2>پیام‌های فرم تماس</h2><p class="sub">دریافت ناموفق بود.<br><code class="muted">${esc(String((error&&error.message)||error||''))}</code></p>`;
     return;
   }
   await refreshUnread();
-  pane.innerHTML=`<h2>پیام‌های دریافتی</h2><p class="sub">${rows.length?faNum(rows.length)+' پیام — جدیدترین‌ها ابتدا.':'هنوز پیامی ثبت نشده است.'}</p>
+  pane.innerHTML=`<h2>پیام‌های فرم تماس</h2><p class="sub">این‌ها پیام‌هایی است که بازدیدکنندگان از طریق «فرم تماس با ما» در صفحهٔ سایت می‌فرستند (نام، راه تماس و متن پیام). ایمیل‌های ارسالی به support@adwan.ir جداگانه در تب «صندوق پشتیبانی» می‌آید. ${rows.length?faNum(rows.length)+' پیام — جدیدترین‌ها ابتدا.':'هنوز پیامی ثبت نشده است.'}</p>
     ${rows.map(m=>`<div class="msg ${m.is_read?'':'unread'}">
       <div class="msg-top"><b>${esc(m.name)}</b><span class="muted" dir="auto">${esc(m.contact)}</span><time>${fdate(m.created_at)}</time></div>
       ${m.subject?`<div class="muted">موضوع: ${esc(m.subject)}</div>`:''}
@@ -666,14 +666,8 @@ async function tabUsers(pane){
       <div class="grow"><b>${esc(u.full_name||'—')}</b><small dir="auto">${esc(u.email||'')}${u.created_at?' — '+esc(new Date(u.created_at).toLocaleDateString('fa-IR')):''}</small>${active?`<small><span class="tag blocked">⛔ ${esc(blTxt)}</span>${u.blocked_reason?`<span class="muted"> — ${esc(u.blocked_reason)}</span>`:''}</small>`:''}</div>
       <span class="tag ${u.role==='admin'?'admin':'user'}">${u.role==='admin'?'مدیر':'کاربر'}</span>
       ${ME&&u.id===ME.id?'<span class="muted">خودتان</span>':`
-      <select class="blocksel" data-block="${esc(u.id)}" aria-label="مسدودسازی موقت حساب">
-        <option value="">مسدودسازی…</option>
-        <option value="1">مسدود ۱ روزه</option>
-        <option value="7">مسدود ۷ روزه</option>
-        <option value="30">مسدود ۳۰ روزه</option>
-        <option value="forever">مسدود دائمی</option>
-        ${active?'<option value="lift">رفع مسدودی</option>':''}
-      </select>
+      <button class="btn sm ${active?'primary':''}" data-blockedit="${esc(u.id)}" data-email="${esc(u.email||'')}">${active?'ویرایش مسدودی':'مسدودسازی'}</button>
+      ${active?'<button class="btn sm" data-blocklift="'+esc(u.id)+'">رفع مسدودی</button>':''}
       <select class="role" data-id="${esc(u.id)}" data-role="${esc(u.role||'user')}" aria-label="تغییر نقش">
         <option value="user" ${u.role!=='admin'?'selected':''}>کاربر</option>
         <option value="admin" ${u.role==='admin'?'selected':''}>مدیر</option></select>`}
@@ -683,25 +677,105 @@ async function tabUsers(pane){
     if(error){toast('تغییر نقش ناموفق: '+error.message);sel.value=sel.dataset.role;return}
     toast('نقش کاربر بروزرسانی شد.');draw();
   }));
-  $$('select.blocksel',pane).forEach(sel=>sel.addEventListener('change',async()=>{
-    const v=sel.value,id=sel.dataset.block;
-    if(!v)return;
-    let patch;
-    if(v==='lift'){
-      if(!confirm('مسدودی این حساب برداشته شود؟')){sel.value='';return}
-      patch={blocked_until:null,blocked_reason:null};
-    }else{
-      const days=v==='forever'?null:Number(v);
-      if(!confirm(v==='forever'?'این حساب به‌صورت دائمی مسدود شود؟':('این حساب '+faNum(v)+' روز مسدود شود؟\nبا اولین درخواست، نشست کاربر خاتمه می‌یابد.'))){sel.value='';return}
-      patch=v==='forever'
-        ?{blocked_until:new Date('2999-12-30T00:00:00Z').toISOString(),blocked_reason:'مسدودسازی دائمی توسط مدیر'}
-        :{blocked_until:new Date(Date.now()+days*864e5).toISOString(),blocked_reason:'مسدودسازی موقت '+faNum(v)+' روزه توسط مدیر'};
-    }
-    const {error}=await sb.from('profiles').update(patch).eq('id',id);
-    if(error){toast('مسدودسازی ناموفق: '+error.message);sel.value='';return}
-    toast(v==='lift'?'مسدودی حساب برداشته شد.':'حساب مسدود شد؛ در اولین درخواست کاربر، نشست او به‌صورت خودکار خاتمه می‌یابد.');
-    draw();
+  /* ---------- مسدودسازی حرفه‌ای: دلیل پیش‌فرض + پیام نمایشی + مدت + دامنهٔ کل/محصول ---------- */
+  $$('[data-blocklift]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    if(!confirm('مسدودی این حساب برداشته شود؟'))return;
+    const {error}=await sb.from('profiles').update({blocked_until:null,blocked_reason:null,blocked_message:'',blocked_products:[]}).eq('id',b.dataset.blocklift);
+    if(error){toast('رفع مسدودی ناموفق: '+error.message);return}
+    toast('مسدودی حساب برداشته شد.');draw();
   }));
+  $$('[data-blockedit]',pane).forEach(b=>b.addEventListener('click',()=>{
+    const u=rows.find(x=>x.id===b.dataset.blockedit);if(u)openBlockModal(u);
+  }));
+}
+
+/* دلایل پیش‌فرض مسدودسازی و مدت‌های آماده — قابل ویرایش از همین آرایه‌ها */
+const BLOCK_REASONS=['تخلف از قوانین استفاده','ارسال هرزنامه (اسپم)','فعالیت مشکوک امنیتی','سوءاستفاده از سرویس یا تخلف پرداخت','رفتار نامناسب با کاربران دیگر','دلایل دیگر (توضیح دستی)'];
+const BLOCK_DURS=[['1h','۱ ساعت'],['6h','۶ ساعت'],['24h','۲۴ ساعت'],['3d','۳ روز'],['7d','۷ روز'],['30d','۳۰ روز'],['forever','دائمی'],['custom','سفارشی…']];
+function ensureBlockModal(){
+  let m=byId('blockModal');
+  if(m)return m;
+  m=document.createElement('div');m.id='blockModal';
+  m.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(8,10,16,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:1rem';
+  m.innerHTML=`<div class="card" style="width:min(540px,94vw);max-height:88vh;overflow:auto;padding:1.4rem">
+    <h3 style="margin:0 0 .2rem">مسدودسازی حساب</h3><p class="muted" id="bmWho" style="margin:0 0 1rem;font-size:.82rem"></p>
+    <div class="field" style="margin-bottom:.8rem"><label>دلیل مسدودسازی</label>
+      <select id="bmReason" style="width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)">${BLOCK_REASONS.map(r=>'<option>'+esc(r)+'</option>').join('')}</select></div>
+    <div class="field" style="margin-bottom:.8rem" id="bmReasonCustomWrap"><label>توضیح دلیل (اختیاری)</label>
+      <input id="bmReasonCustom" style="width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"></div>
+    <div class="field" style="margin-bottom:.8rem"><label>متن نمایشی به کاربر مسدودشده</label>
+      <textarea id="bmMsg" rows="3" style="width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text);font-family:inherit"></textarea>
+      <small class="muted">این متن موقع ورود، به کاربر مسدودشده نشان داده می‌شود؛ خالی بگذارید تا متن خودکار ساخته شود. هر زمان قابل ویرایش است.</small></div>
+    <div class="field" style="margin-bottom:.8rem"><label>مدت مسدودی</label>
+      <select id="bmDur" style="width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)">${BLOCK_DURS.map(d=>'<option value="'+d[0]+'">'+esc(d[1])+'</option>').join('')}</select></div>
+    <div class="field" style="display:none;margin-bottom:.8rem" id="bmCustomWrap"><label>پایان سفارشی</label>
+      <input type="datetime-local" id="bmCustom" dir="ltr" style="width:100%;padding:.6rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"></div>
+    <div class="field" style="margin-bottom:.4rem"><label>دامنهٔ مسدودی</label>
+      <label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.2rem 0"><input type="radio" name="bmScope" value="all" checked> کل سرویس‌ها (مسدودی کامل حساب)</label>
+      <label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.2rem 0"><input type="radio" name="bmScope" value="products"> فقط محصولات منتخب</label>
+      <div id="bmProds" style="display:none;margin-top:.5rem;max-height:160px;overflow:auto;border:1px solid var(--border-2);border-radius:10px;padding:.5rem"></div>
+    </div>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn sm" id="bmCancel">انصراف</button>
+      <button class="btn sm primary" id="bmSave">ذخیرهٔ مسدودی</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  return m;
+}
+async function openBlockModal(u){
+  const m=ensureBlockModal();
+  m._uid=u.id;
+  byId('bmWho').textContent=(u.full_name||'')+' — '+esc(u.email||'');
+  /* محصولات برای دامنهٔ انتخابی — هر بار بازشدن تازه می‌شود */
+  byId('bmProds').innerHTML=(content.products||[]).map(p=>'<label style="display:flex;gap:.45rem;align-items:center;padding:.25rem 0"><input type="checkbox" value="'+esc(p.id)+'"> '+esc(p.name)+'</label>').join('')||'<span class="muted">محصولی ثبت نشده است.</span>';
+  const bl=u.blocked_until?new Date(u.blocked_until):null;
+  const active=bl&&bl>new Date();
+  const forever=active&&bl.getFullYear()>2200;
+  const reason=String(u.blocked_reason||'');
+  const preset=BLOCK_REASONS.find(r=>reason.includes(r));
+  byId('bmReason').value=preset||BLOCK_REASONS[5];
+  byId('bmReasonCustom').value=preset?reason.replace(preset,'').replace(/^[-—:\s]+/,''):reason;
+  byId('bmReasonCustomWrap').style.display=(byId('bmReason').value===BLOCK_REASONS[5])?'':'none';
+  byId('bmMsg').value=u.blocked_message||'';
+  const prods=Array.isArray(u.blocked_products)?u.blocked_products:[];
+  const scope=active&&prods.length?'products':'all';
+  m.querySelectorAll('[name=bmScope]').forEach(r=>r.checked=r.value===scope);
+  byId('bmProds').style.display=scope==='products'?'':'none';
+  byId('bmProds').querySelectorAll('input').forEach(c=>c.checked=prods.includes(c.value));
+  byId('bmCustomWrap').style.display='none';
+  byId('bmDur').value=forever?'forever':'24h';
+  m.style.display='grid';
+  byId('bmCancel').onclick=()=>{m.style.display='none'};
+  byId('bmReason').onchange=()=>{byId('bmReasonCustomWrap').style.display=(byId('bmReason').value===BLOCK_REASONS[5])?'':'none'};
+  byId('bmDur').onchange=()=>{byId('bmCustomWrap').style.display=byId('bmDur').value==='custom'?'':'none'};
+  m.querySelectorAll('[name=bmScope]').forEach(r=>r.onchange=()=>{byId('bmProds').style.display=m.querySelector('[name=bmScope]:checked').value==='products'?'':'none'});
+  byId('bmSave').onclick=async()=>{
+    const dur=byId('bmDur').value;
+    let untilIso;
+    if(dur==='forever')untilIso='2999-12-30T00:00:00Z';
+    else if(dur==='custom')untilIso=new Date(byId('bmCustom').value).toISOString();
+    else if(dur.endsWith('h'))untilIso=new Date(Date.now()+Number(dur.slice(0,-1))*3600e3).toISOString();
+    else untilIso=new Date(Date.now()+Number(dur.slice(0,-1))*864e5).toISOString();
+    if(!untilIso||isNaN(Date.parse(untilIso))){toast('تاریخ پایان معتبر انتخاب کنید.');return}
+    const scope=m.querySelector('[name=bmScope]:checked').value;
+    const prodsSel=scope==='products'?[...byId('bmProds').querySelectorAll('input:checked')].map(c=>c.value):[];
+    if(scope==='products'&&!prodsSel.length){toast('حداقل یک محصول را انتخاب کنید.');return}
+    const reason=byId('bmReason').value===BLOCK_REASONS[5]
+      ?('دلایل دیگر'+(byId('bmReasonCustom').value.trim()?' — '+byId('bmReasonCustom').value.trim():''))
+      :(byId('bmReason').value+(byId('bmReasonCustom').value.trim()?' — '+byId('bmReasonCustom').value.trim():''));
+    let msg=byId('bmMsg').value.trim();
+    if(!msg){
+      msg=scope==='products'
+        ?('دسترسی شما به سرویس‌های انتخابی آدوان به‌دلیل «'+reason+'» به‌طور موقت محدود شده است. برای پیگیری با support@adwan.ir مکاتبه کنید.')
+        :(untilIso>'2990'?'دسترسی حساب شما به‌دلیل «'+reason+'» به‌صورت دائمی مسدود شده است. برای پیگیری با support@adwan.ir مکاتبه کنید.'
+          :'دسترسی حساب شما به‌دلیل «'+reason+'» تا '+new Date(untilIso).toLocaleDateString('fa-IR')+'، ساعت '+new Date(untilIso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+' محدود شده است. برای پیگیری با support@adwan.ir مکاتبه کنید.');
+    }
+    const {error}=await sb.from('profiles').update({blocked_until:untilIso,blocked_reason:reason,blocked_message:msg,blocked_products:prodsSel}).eq('id',m._uid);
+    if(error){toast('ذخیرهٔ مسدودی ناموفق: '+error.message);return}
+    m.style.display='none';
+    toast('مسدودی ذخیره شد؛ در اولین درخواست کاربر، نشست او به‌صورت خودکار خاتمه می‌یابد.');
+    draw();
+  };
 }
 
 /* ---------- تب صندوق پشتیبانی: ایمیل‌های دریافتی از support@adwan.ir ---------- */
@@ -742,23 +816,63 @@ async function tabInbox(pane){
   }));
 }
 
-/* ---------- تب خبرنامه ---------- */
+/* ---------- تب خبرنامه: مدیریت مشترکین + ارسال خبر/ایمیل + آرشیو ---------- */
 async function tabNews(pane){
   pane.innerHTML='<h2>خبرنامه</h2><p class="sub">در حال دریافت…</p>';
-  let rows,error;
+  let rows,error,posts,perr;
   try{const r=await sb.from('newsletter').select('*').order('created_at',{ascending:false});rows=r.data;error=r.error}catch(e){error=e}
+  try{const r=await sb.from('newsletter_posts').select('*').order('created_at',{ascending:false}).limit(50);posts=r.data;perr=r.error}catch(e){perr=e}
   if(error||!rows){
     pane.innerHTML=`<h2>خبرنامه</h2><p class="sub">دریافت ناموفق بود: <span dir="ltr">${esc(String((error&&error.message)||error||''))}</span></p>`;
     return;
   }
-  pane.innerHTML=`<h2>خبرنامه</h2><p class="sub">${faNum(rows.length)} مشترک. خروجی CSV بگیرید یا مشترک ناخواسته را حذف کنید.</p>
-  <div class="actions"><button class="btn primary sm" id="csvNews">دانلود CSV</button></div>
+  const postRows=(!perr&&posts)||[];
+  pane.innerHTML=`<h2>خبرنامه</h2><p class="sub">${faNum(rows.length)} مشترک. خبر بنویسید و برای همه بفرستید؛ ارسال‌های قبلی در آرشیو می‌ماند.</p>
+  <div class="card" style="padding:1.1rem;margin-bottom:1rem">
+    <b>نوشتن و ارسال خبر به مشترکین</b>
+    <div class="field" style="margin:.6rem 0"><input id="nlSubject" placeholder="موضوع ایمیل" style="width:100%;padding:.65rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"></div>
+    <div class="field" style="margin-bottom:.7rem"><textarea id="nlBody" rows="5" placeholder="متن خبر… (هر خط یک پاراگراف)" style="width:100%;padding:.65rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text);font-family:inherit"></textarea></div>
+    <div style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap">
+      <button class="btn primary sm" id="nlSend">ارسال به ${faNum(rows.length)} مشترک</button>
+      <span id="nlResult" class="muted" style="font-size:.8rem"></span>
+    </div>
+    <small class="muted" style="display:block;margin-top:.5rem">ارسال واقعی با سرویس Resend انجام می‌شود؛ اگر کلید ست نشده باشد، خبر در آرشیو با وضعیت «در صف» ذخیره می‌شود تا بعد از ست‌کردن کلید قابل ارسال باشد.</small>
+  </div>
+  <div class="card" style="padding:.9rem;margin-bottom:1rem">
+    <b>آرشیو ارسال‌ها</b>
+    <div style="margin-top:.5rem">${postRows.map(p=>`<div class="row" style="padding:.4rem 0;align-items:flex-start">
+      <div class="grow"><b>${esc(p.subject)}</b><small style="display:block">${esc(new Date(p.created_at).toLocaleString('fa-IR'))} — گیرندگان: ${faNum(p.recipients||0)}</small></div>
+      <span class="tag ${p.status==='sent'?'admin':'user'}">${p.status==='sent'?'ارسال‌شده':'در صف'}</span>
+      <button class="btn sm" data-del-post="${esc(p.id)}">حذف</button>
+    </div>`).join('')||'<span class="muted">هنوز خبری ارسال نشده است.</span>'}</div>
+  </div>
+  <div class="actions"><button class="btn primary sm" id="csvNews">دانلود CSV مشترکین</button></div>
   <div class="card" style="padding:.6rem">
   ${rows.map(r=>`<div class="row">
     <div class="grow"><b dir="ltr" style="unicode-bidi:plaintext">${esc(r.email)}</b><small>${esc(new Date(r.created_at).toLocaleDateString('fa-IR'))}</small></div>
     <button class="btn sm" data-del-news="${esc(r.email)}">حذف</button>
   </div>`).join('')||'<p class="muted" style="padding:1rem">هنوز مشتری ثبت نشده است.</p>'}
   </div>`;
+  byId('nlSend').addEventListener('click',async()=>{
+    const subject=byId('nlSubject').value.trim(),body=byId('nlBody').value.trim();
+    if(!subject||!body){toast('موضوع و متن خبر را بنویسید.');return}
+    if(!confirm('این خبر برای '+faNum(rows.length)+' مشترک ارسال شود؟'))return;
+    const btn=byId('nlSend');btn.disabled=true;btn.textContent='در حال ارسال…';
+    try{
+      const tok=await adminToken();
+      const res=await fetch('/api/newsletter/send',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+tok},body:JSON.stringify({subject,body})});
+      const out=await res.json().catch(()=>({}));
+      if(!res.ok){toast('ارسال ناموفق: '+esc(String(out.detail||out.error||res.status)));return}
+      byId('nlResult').textContent=out.detail||('ارسال‌شده: '+faNum(out.sent||0)+' از '+faNum(out.subscribers||0));
+      toast(out.status==='sent'?'خبر برای مشترکین ارسال شد.':'خبر در آرشیو ذخیره شد (کلید ارسال ست نشده).');
+      draw();
+    }finally{btn.disabled=false;btn.textContent='ارسال به '+faNum(rows.length)+' مشترک'}
+  });
+  $$('[data-del-post]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    if(!confirm('این رکورد از آرشیو حذف شود؟'))return;
+    const {error}=await sb.from('newsletter_posts').delete().eq('id',b.dataset.delPost);
+    if(error){toast('خطا: '+error.message);return}toast('حذف شد.');draw();
+  }));
   const csvBtn=byId('csvNews');
   if(csvBtn)csvBtn.addEventListener('click',()=>{
     const csv='email,created_at\n'+rows.map(r=>r.email+','+(r.created_at||'')).join('\n');
@@ -873,6 +987,63 @@ async function checkTurnstileKey(){
     return {ok:false,label:'کلید عمومی Turnstile',detail:'خواندن index.html ناموفق: '+String((e&&e.message)||e)};
   }
 }
+/* ---------- تب آمار بازدید: کشور/شهر/مسیر + اعضا با IP ---------- */
+const COUNTRY_FA={IR:'ایران',US:'آمریکا',DE:'آلمان',TR:'ترکیه',CN:'چین',AE:'امارات',CA:'کانادا',GB:'بریتانیا',FR:'فرانسه',NL:'هلند',SE:'سوئد',IQ:'عراق',AF:'افغانستان',RU:'روسیه',JP:'ژاپن',IN:'هند',IT:'ایتالیا',ES:'اسپانیا',AU:'استرالیا',MY:'مالزی',QA:'قطر',KW:'کویت',OM:'عمان',SA:'عربستان',AZ:'آذربایجان',AM:'ارمنستان',GE:'گرجستان',UA:'اوکراین',PL:'لهستان',CH:'سوئیس',AT:'اتریش',BE:'بلژیک',DK:'دانمارک',FI:'فنلاند',NO:'نروژ',BR:'برزیل',KR:'کرهٔ جنوبی',SG:'سنگاپور',HK:'هنگ‌کنگ',TW:'تایوان',TH:'تایلند',ID:'اندونزی',PK:'پاکستان',LB:'لبنان',SY:'سوریه',JO:'اردن',EG:'مصر',MA:'مراکش',DZ:'الجزایر',TN:'تونس',CZ:'چک',RO:'رومانی',BG:'بلغارستان',HU:'مجارستان',GR:'یونان',PT:'پرتغال',IE:'ایرلند',KZ:'قزاقستان',UZ:'ازبکستان',ZZ:'نامشخص'};
+const cFa=c=>COUNTRY_FA[c]||(c||'نامشخص');
+async function adminToken(){try{const {data}=await sb.auth.getSession();return data&&data.session?data.session.access_token:''}catch(e){return ''}}
+async function tabStats(pane){
+  pane.innerHTML='<h2>آمار بازدید</h2><p class="sub">در حال دریافت…</p>';
+  let rows,error;
+  try{const r=await sb.from('visits').select('*').order('created_at',{ascending:false}).limit(5000);rows=r.data;error=r.error}catch(e){error=e}
+  if(error||!rows){
+    pane.innerHTML=`<h2>آمار بازدید</h2><p class="sub">دریافت ناموفق بود: <span dir="ltr">${esc(String((error&&error.message)||error||''))}</span><br><small class="muted">جدول visits باید ساخته شده باشد (اسکریپت SQL دور آخر).</small></p>`;
+    return;
+  }
+  const now=Date.now();
+  const t=rows.filter(r=>new Date(r.created_at).getTime()>now-864e5).length;
+  const w=rows.filter(r=>new Date(r.created_at).getTime()>now-7*864e5).length;
+  const mo=rows.filter(r=>new Date(r.created_at).getTime()>now-30*864e5).length;
+  const uniq=new Set(rows.map(r=>r.ip||'')).size;
+  const memRows=rows.filter(r=>r.uid);
+  const memUniq=new Set(memRows.map(r=>r.uid)).size;
+  const byKey=(key,lim)=>{const mp={};rows.forEach(r=>{const k=(r[key]||'').trim()||'—';mp[k]=(mp[k]||0)+1});return Object.entries(mp).sort((a,b)=>b[1]-a[1]).slice(0,lim)};
+  const countries=byKey('country',10),cities=byKey('city',10),paths=byKey('path',10);
+  const lastByUid={};rows.forEach(r=>{if(r.uid&&!lastByUid[r.uid])lastByUid[r.uid]=r});
+  let profs=[];
+  try{const {data}=await sb.from('profiles').select('id,full_name,email').in('id',Object.keys(lastByUid).slice(0,150));profs=data||[]}catch(e){}
+  const pmap={};(profs||[]).forEach(p=>pmap[p.id]=p);
+  const kpi=(l,v)=>`<div class="card" style="padding:.9rem 1rem;text-align:center"><b style="font-size:1.3rem">${v}</b><br><small class="muted">${l}</small></div>`;
+  const list=(title,entries,fa)=>`<div class="card" style="padding:.9rem"><b>${title}</b><div style="margin-top:.5rem">${entries.length?entries.map(([k,n])=>`<div class="row" style="padding:.3rem 0"><span class="grow">${fa?esc(cFa(k)):esc(k)}</span><span class="tag user">${faNum(n)} بازدید</span></div>`).join(''):'<span class="muted">داده‌ای نیست.</span>'}</div></div>`;
+  pane.innerHTML=`<h2>آمار بازدید</h2>
+  <p class="sub">ثبت‌شده توسط وارکر سایت؛ کشور و شهر از شبکهٔ کلادفلر می‌آید. ${faNum(rows.length)} بازدید اخیر تا سقف ۵٬۰۰۰.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1rem">
+    ${kpi('بازدید امروز',faNum(t))}${kpi('۷ روز اخیر',faNum(w))}${kpi('۳۰ روز اخیر',faNum(mo))}
+    ${kpi('کل بازدیدها',faNum(rows.length))}${kpi('بازدیدکنندهٔ یکتا (IP)',faNum(uniq))}
+    ${kpi('بازدید اعضا',faNum(memRows.length))}${kpi('عضو یکتا',faNum(memUniq))}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem;margin-bottom:1rem">
+    ${list('بر اساس کشور',countries,true)}
+    ${list('بر اساس شهر',cities,true)}
+    ${list('پربازدیدترین صفحه‌ها',paths,false)}
+  </div>
+  <div class="card" style="padding:.9rem">
+    <b>اعضای واردشده (با IP و شهر)</b>
+    <div style="margin-top:.5rem">${Object.entries(lastByUid).slice(0,50).map(([uid,r])=>{
+      const p=pmap[uid]||{};
+      return `<div class="row" style="align-items:flex-start;padding:.4rem 0">
+        <div class="grow"><b>${esc(p.full_name||'—')}</b><small dir="ltr" style="display:block;unicode-bidi:plaintext">${esc(p.email||'')} · IP ${esc(r.ip||'—')} · ${esc(cFa(r.country))}${r.city?' / '+esc(r.city):''}</small></div>
+        <small class="muted">${esc(new Date(r.created_at).toLocaleString('fa-IR'))} — ${esc(r.path||'/')}</small>
+      </div>`}).join('')||'<span class="muted">هنوز بازدیدی از اعضا ثبت نشده است.</span>'}</div>
+  </div>
+  <div class="card" style="padding:.9rem;margin-top:.9rem">
+    <b>آخرین بازدیدها (همهٔ بازدیدکنندگان)</b>
+    <div style="margin-top:.5rem;max-height:340px;overflow:auto">${rows.slice(0,60).map(r=>`<div class="row" style="padding:.3rem 0">
+      <span class="grow" dir="ltr" style="unicode-bidi:plaintext;text-align:right">${esc(r.ip||'—')} · ${esc(cFa(r.country))}${r.city?' / '+esc(r.city):''}</span>
+      <small class="muted" dir="ltr">${esc(r.path||'/')}</small><small class="muted">${esc(new Date(r.created_at).toLocaleString('fa-IR'))}</small>
+    </div>`).join('')}</div>
+  </div>`;
+}
+
 async function tabStatus(pane){
   pane.innerHTML=`<h2>وضعیت</h2><p class="sub">بررسی خودکار پیکربندی؛ هر ردیف قرمز همان چیزی است که جا افتاده.</p>
   <div class="card"><div id="statusList"><p class="muted">در حال بررسی…</p></div>
