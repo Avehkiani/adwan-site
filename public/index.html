@@ -32,9 +32,15 @@
 <meta name="twitter:description" content="محصولات نرم‌افزاری، سرویس‌های ابری و راه‌حل‌های هوش مصنوعی برای کسب‌وکارها">
 <meta name="twitter:image" content="https://adwan.ir/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='2' y='2' width='40' height='40' rx='12' fill='%230a6ee0'/%3E%3Cpath d='M12 30c4-1 6-3 6.5-6.5C19 20 21 18 25 17.5 28.5 17 30.5 15 31.5 12' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='30' r='2.6' fill='%23fff'/%3E%3Ccircle cx='31.5' cy='12' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* فونت محلی: بدون وابستگی به CDN گوگل — روی همهٔ دستگاه‌ها یکسان و بدون فلش فونت */
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+</style>
 <script>
 /* اعمال تنظیمات ذخیره‌شدهٔ کاربر قبل از رندر (جلوگیری از فلش تغییر تم) */
 (function(){try{
@@ -246,14 +252,24 @@ section{padding-block:clamp(4rem,9vw,7rem);position:relative}
 .core-ring.r2{animation-delay:1.13s}
 .core-ring.r3{animation-delay:2.26s}
 @keyframes coreRing{0%{scale:.9;opacity:.85}100%{scale:2.5;opacity:0}}
-.orbit{position:absolute;border:1px dashed color-mix(in srgb,var(--border-2) 70%,transparent);border-radius:50%;animation:orbitSpin linear infinite;will-change:rotate}
+/* برچسب هسته: کپسول نیمه‌تیره + هاله — روی هر رنگ تمی خوانا می‌ماند */
+.core-label{position:relative;z-index:1;padding:.18em .75em;border-radius:999px;background:color-mix(in srgb,#081528 38%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;text-shadow:0 1px 6px rgba(4,14,36,.6),0 0 2px rgba(4,14,36,.5);letter-spacing:.02em}
+.orbit{position:absolute;border:1px dashed color-mix(in srgb,var(--border-2) 70%,transparent);border-radius:50%;animation:orbitSpin linear infinite;will-change:rotate;pointer-events:none}
 @keyframes orbitSpin{from{rotate:var(--a0,0deg)}to{rotate:calc(var(--a0,0deg) + 360deg)}}
-.orbit .sat{--a0:0deg;position:absolute;top:0;left:50%;translate:-50% -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border-2);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer;animation:orbitSpin linear infinite;animation-direction:reverse;transition:border-color .25s,box-shadow .25s;padding:0}
-.orbit .sat svg{width:17px;height:17px}
+.orbit .sat{--a0:0deg;position:absolute;top:0;left:50%;translate:-50% -50%;display:grid;place-items:center;width:26px;height:26px;border-radius:10px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border-2);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer;animation:orbitSpin linear infinite;animation-direction:reverse;transition:border-color .25s,box-shadow .25s;padding:0;pointer-events:auto;z-index:3}
+.orbit .sat svg{width:16px;height:16px}
 .orbit .sat:hover{border-color:var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 30%,transparent);z-index:4}
 .orbit .sat::after{content:attr(data-name);position:absolute;top:112%;left:50%;translate:-50% 0;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--border);color:var(--text);font-size:.62rem;font-weight:800;padding:.15rem .5rem;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
 .orbit .sat:hover::after,.orbit .sat:focus-visible::after{opacity:1}
 .system-shadow{position:absolute;bottom:-7%;width:52%;height:24px;background:radial-gradient(ellipse,var(--scrim) 0%,transparent 70%);filter:blur(8px);opacity:.4}
+/* ستاره‌های تزئینی صحنهٔ منظومه — تعداد و فعال‌بودن از پنل (settings.stars) */
+.scene-stars{position:absolute;inset:0;pointer-events:none;z-index:1}
+.scene-star{position:absolute;color:var(--accent);opacity:.55;animation:starTwinkle ease-in-out infinite;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 45%,transparent))}
+.scene-star svg{display:block;width:100%;height:100%}
+@keyframes starTwinkle{0%,100%{opacity:.14;scale:.72}50%{opacity:.85;scale:1.12}}
+html.no-anim .scene-star{animation:none;opacity:.45}
+/* آیکون‌های آپلودی همرنگ تم: ماسک تصویر روی رنگ لهجه — در هر تم رنگ عوض می‌کند */
+.picon-masked{display:inline-block;background:var(--accent);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;flex:none}
 /* توقف چرخش برای صرفه‌جویی: خارج از دید یا تب غیرفعال */
 .system.hold .orbit,.system.hold .sat,.system.hold .core-star,.system.hold .core-ring,.system.hold .core-halo{animation-play-state:paused}
 html.no-anim .system .orbit,html.no-anim .system .sat,html.no-anim .system .core-star,html.no-anim .system .core-ring,html.no-anim .system .core-halo{animation:none}
@@ -718,7 +734,8 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
       <div class="scene" id="scene">
         <div class="system" id="adwanSystem">
           <div class="sys-plane"><div id="orbits" style="position:absolute;inset:0"></div></div>
-          <div class="sys-core"><span class="core-halo"></span><span class="core-ring"></span><span class="core-ring r2"></span><span class="core-ring r3"></span><b class="core-star">آدوان</b></div>
+          <div class="sys-core"><span class="core-halo"></span><span class="core-ring"></span><span class="core-ring r2"></span><span class="core-ring r3"></span><b class="core-star"><span class="core-label">آدوان</span></b></div>
+          <div class="scene-stars" id="sceneStars" aria-hidden="true"></div>
         </div>
       </div>
       <div class="system-shadow" aria-hidden="true"></div>
@@ -1196,9 +1213,41 @@ mqDark.addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()});
 /* ---------- رندر محصولات ---------- */
 let prodFilter='همه',prodQuery='';
 /* آیکون هر محصول: اگر پنل مدیریت تصویر آیکون (iconImg) داده باشد همان تصویر نشان داده می‌شود، وگرنه آیکون نامی */
+const SPARK_SVG='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z"/></svg>';
+/* ستاره‌های تزئینی صحنه: تعداد/فعال‌بودن از settings.stars — موقعیت‌ها قطعی (seed) تا هر رندر یکسان بماند */
+function renderStars(){
+  const host=byId('sceneStars');if(!host)return;
+  const cfg=(content.settings&&content.settings.stars)||{};
+  const on=cfg.enabled!==false;
+  const n=Math.max(0,Math.min(24,Number(cfg.count)||8));
+  if(!on||!n){host.innerHTML='';return}
+  let seed=20240915;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  let html='';
+  for(let i=0;i<n;i++){
+    const x=Math.round(6+rnd()*88),y=Math.round(6+rnd()*88);
+    const s=(5+rnd()*8).toFixed(1);
+    const d=(2.2+rnd()*3.4).toFixed(2),dl=(-rnd()*4).toFixed(2);
+    html+=`<span class="scene-star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${dl}s">${SPARK_SVG}</span>`;
+  }
+  host.innerHTML=html;
+}
 const productIcon=(p,size=26)=>(p&&p.iconImg)
-  ?`<img class="picon" src="${esc(p.iconImg)}" alt="" width="${size}" height="${size}" loading="lazy">`
+  ?(p.iconTint===false
+    ?`<img class="picon" src="${esc(p.iconImg)}" alt="" width="${size}" height="${size}" loading="lazy">`
+    :`<span class="picon-masked" style="width:${size}px;height:${size}px;-webkit-mask-image:url('${esc(p.iconImg)}');mask-image:url('${esc(p.iconImg)}')" role="img" aria-label="آیکون ${esc(p.name||'محصول')}"></span>`)
   :I((p&&p.icon)||'cpu',size);
+/* دکمه‌های اقدام هر محصول: ctas=[{label,icon,link}] — بدون لینک یعنی جریان «درخواست دمو» */
+function ctasHtml(p){
+  const ctas=(Array.isArray(p.ctas)&&p.ctas.length?p.ctas:[{label:'درخواست دمو',icon:'rocket',link:''}])
+    .filter(c=>c&&String(c.label||'').trim());
+  return ctas.map(c=>{
+    const lbl=esc(c.label),ic=I(ICONS[c.icon]?c.icon:'rocket',17);
+    const url=String(c.link||'').trim();
+    if(/^https?:\/\//i.test(url))return `<a class="btn btn-soft" href="${esc(url)}" target="_blank" rel="noopener">${lbl} ${ic}</a>`;
+    return `<button class="btn btn-primary" data-demo="${esc(p.id)}">${lbl} ${ic}</button>`;
+  }).join('');
+}
 function productCardHtml(p,showBadge,idx){
   const tags=(p.tags||[]).slice(0,3);
   return `<article class="card pcard tilt pop-in" style="--i:${idx||0}" data-id="${esc(p.id)}">
@@ -1235,7 +1284,7 @@ function openProduct(id){
     <div class="pm-head"><div class="ptile">${productIcon(p,29)}</div><div><h3>${esc(p.name)}</h3><p class="ptag">${esc(p.tagline||'')}</p></div></div>
     <p class="pm-desc">${esc(p.desc||'')}</p>
     <ul class="pm-feats">${(p.features||[]).map(f=>`<li>${I('check',15)}<span>${esc(faDigits(f))}</span></li>`).join('')}</ul>
-    <div class="pm-foot"><span class="pm-price">${esc(faDigits(p.price||''))}</span><button class="btn btn-primary" data-demo="${esc(p.id)}">درخواست دمو ${I('rocket',17)}</button></div>`;
+    <div class="pm-foot"><span class="pm-price">${esc(faDigits(p.price||''))}</span><div class="pm-ctas" style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end">${ctasHtml(p)}</div></div>`;
   /* محدودیت محصولی حساب مسدودشده: هشدار روی همین محصول */
   const bi=blockInfo(AUTH.profile);
   if(bi&&bi.prods.includes(p.id)){
@@ -1358,7 +1407,7 @@ function escHtmlBold(t){
   return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 }
 function renderAll(){
-  renderBrand();renderFilters();renderProducts();renderSystem();renderAbout();renderBlog();renderFaq();renderContact();renderFooter();initStagger();
+  renderBrand();renderFilters();renderProducts();renderSystem();renderStars();renderAbout();renderBlog();renderFaq();renderContact();renderFooter();initStagger();
   initCounters();attachTilt();buildSearchIndex();
 }
 
@@ -1480,11 +1529,10 @@ function renderSystem(){
   const host=byId('orbits');if(!host)return;
   const prods=(content.products||[]).filter(p=>p.enabled!==false).slice(0,7);
   const n=prods.length;if(!n){host.innerHTML='';return}
-  /* هندسهٔ مدارها: قطر مدارها با گام ~۱۰٪ تا کف ۳۶٪؛ inset واقعی CSS = نصفِ مازادِ قطر.
-     کوچک‌ترین مدار (۳۶٪ = شعاع ۱۸٪) همیشه بیرون از هستهٔ ۲۳٪ + نصف قمر (۴٪) می‌ماند؛
-     پس هیچ قمری هرگز روی یا داخل هستهٔ آدوان نمی‌گذرد. */
-  const step=Math.min(10,64/(n-1));      /* گام قطر؛ برای ۶ محصول ۱۰٪ و برای ۷ محصول ~۱۰.۷٪ */
-  const dMin=100-(n-1)*step;             /* قطر داخلی‌ترین مدار */
+  /* هندسهٔ مدارها: گام قطر = ۶۲/(n-1)٪ → داخلی‌ترین مدار همیشه ۳۸٪ و فاصلهٔ حلقه‌ها ≥ قطر قمر؛
+     شعاع ۱۹٪ − هستهٔ ۱۱٫۵٪ − نصف قمر ۴٫۸٪ = ~۲٫۷٪ فاصلهٔ تضمینی از هسته */
+  const step=Math.min(18,62/(n-1));      /* برای ۵ محصول ۱۵.۵٪ و برای ۷ محصول ~۱۰.۳٪ */
+  const dMin=100-(n-1)*step;             /* قطر داخلی‌ترین مدار (همیشه ۳۸٪ برای n≥4) */
   host.innerHTML=prods.map((p,i)=>{
     const d=dMin+i*step;                 /* اولین محصول: داخلی‌ترین و سریع‌ترین مدار */
     const inset=(100-d)/2;
@@ -1688,6 +1736,49 @@ function blockInfo(prof){
     :'دسترسی حساب شما تا '+bl.toLocaleDateString('fa-IR')+'، ساعت '+bl.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+' محدود شده است. برای پیگیری با support@adwan.ir مکاتبه کنید.');
   return {forever,until:bl,msg,prods};
 }
+/* مدت باقیماندهٔ مسدودی با ارقام فارسی: «۲ روز، ۵ ساعت و ۱۳ دقیقه» */
+function faRemaining(until){
+  const ms=Math.max(0,until-Date.now());
+  const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60;
+  const parts=[];
+  if(d)parts.push(faDigits(d)+' روز');
+  if(h)parts.push(faDigits(h)+' ساعت');
+  if(mm||!parts.length)parts.push(faDigits(mm)+' دقیقه');
+  return parts.join(' و ');
+}
+/* اعلان رسمی مسدودی: پنجرهٔ مستقل با شمارش معکوس زنده؛ دکمهٔ بستن پس از ۱۰ ثانیه فعال می‌شود */
+function showBlockNotice(bi,afterClose){
+  const old=byId('blockNotice');if(old)old.remove();
+  const ov=document.createElement('div');
+  ov.id='blockNotice';
+  ov.style.cssText='position:fixed;inset:0;z-index:220;display:grid;place-items:center;background:rgba(6,10,22,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:1rem';
+  ov.innerHTML=`<div role="alertdialog" aria-modal="true" aria-label="اعلان مسدودی حساب" style="width:min(460px,94vw);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:1.5rem 1.4rem;box-shadow:0 24px 70px -18px rgba(0,0,0,.5);text-align:center">
+    <div style="width:52px;height:52px;margin:0 auto .7rem;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,#e5484d 14%,transparent);color:#e5484d">${I('shieldcheck',26)}</div>
+    <h3 style="font-size:1.05rem;margin:0 0 .6rem">اطلاع دربارهٔ حساب کاربری</h3>
+    <p style="font-size:.88rem;line-height:2;margin:0 0 .8rem;word-break:break-word">${esc(bi.msg)}</p>
+    <div style="font-size:.84rem;font-weight:800;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);border-radius:12px;padding:.6rem .8rem;margin-bottom:.5rem">
+      ${bi.forever?'مدت مسدودی: <b>دائمی</b>':'زمان باقیماندهٔ رفع مسدودی: <b dir="rtl" id="bnRemain">…</b>'}
+    </div>
+    ${bi.prods.length?`<p style="font-size:.78rem;color:var(--muted);margin:0 0 .4rem">دامنه: فقط محصولات انتخاب‌شده (${faDigits(bi.prods.length)} سرویس)</p>`:'<p style="font-size:.78rem;color:var(--muted);margin:0 0 .4rem">دامنه: کل حساب کاربری</p>'}
+    <button id="bnClose" class="btn btn-soft btn-sm" style="margin-top:.6rem;min-width:130px" disabled>متوجه شدم (۱۰)</button>
+  </div>`;
+  document.body.appendChild(ov);
+  let left=10,timer=null,tick=null;
+  const btn=ov.querySelector('#bnClose');
+  if(!bi.forever){
+    const el=ov.querySelector('#bnRemain');
+    const upd=()=>{el.textContent=faRemaining(bi.until)};
+    upd();tick=setInterval(()=>{if(Date.now()>=bi.until){clearInterval(tick);el.textContent='۰ دقیقه';upd()}else upd()},1000);
+  }
+  btn.textContent='متوجه شدم ('+faDigits(left)+')';
+  timer=setInterval(()=>{
+    left--;
+    if(left>0)btn.textContent='متوجه شدم ('+faDigits(left)+')';
+    else{clearInterval(timer);btn.disabled=false;btn.textContent='متوجه شدم'}
+  },1000);
+  const close=()=>{clearInterval(timer);if(tick)clearInterval(tick);ov.remove();if(afterClose)afterClose()};
+  btn.addEventListener('click',close);
+}
 async function sbRefreshProfile(){
   if(!sb||!AUTH.user)return;
   try{
@@ -1696,15 +1787,15 @@ async function sbRefreshProfile(){
       AUTH.user.name=data.full_name||AUTH.user.email;
       AUTH.user.role=data.role==='admin'?'admin':'user';
       updateAuthUI();
-      /* مسدودسازی: دامنهٔ کامل = خاتمهٔ نشست؛ دامنهٔ محصولی = فقط هشدار و محدودیت همان محصولات */
+      /* مسدودسازی: دامنهٔ کامل = پنجرهٔ اعلان با شمارش معکوس + خاتمهٔ نشست؛ دامنهٔ محصولی = فقط اعلان و محدودیت همان محصولات */
       const bi=blockInfo(data);
       if(bi&&!bi.prods.length&&!sbRefreshProfile._notified){
         sbRefreshProfile._notified=true;
-        toast(bi.msg,'err');
+        showBlockNotice(bi);
         doSignOut();
       }else if(bi&&bi.prods.length&&!sbRefreshProfile._notified){
         sbRefreshProfile._notified=true;
-        toast(bi.msg,'info');
+        showBlockNotice(bi);
       }
     }
   }catch(e){/* جدول profiles هنوز ساخته نشده است؛ بی‌صدا رد می‌شویم */}
@@ -1714,7 +1805,27 @@ function applySessionUser(session){
   const u=session.user;
   AUTH.user={id:u.id,u:u.email,email:u.email,role:'user',
     name:(u.user_metadata&&u.user_metadata.full_name)||u.email,at:Date.now()};
+  startSessionHeartbeat();
   return true;
+}
+/* نشست تک‌فعال هر پلتفرم: هر ۶۰ ثانیه به وارکر گزارش می‌دهد؛ اگر نشستِ جدیدتری
+   همان پلتفرم فعال باشد، این دستگاه خودکار خارج می‌شود. */
+function startSessionHeartbeat(){
+  clearInterval(window.__hbTimer);
+  window.__hbTimer=setInterval(async()=>{
+    if(!sb)return;
+    try{
+      const s=(await sb.auth.getSession()).data.session;
+      if(!s){clearInterval(window.__hbTimer);return}
+      const r=await fetch('/api/session/heartbeat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.access_token},body:'{}'});
+      const out=await r.json().catch(()=>({}));
+      if(out.ok&&out.superseded){
+        clearInterval(window.__hbTimer);
+        showBlockNotice({forever:false,until:new Date(Date.now()+60000),prods:[],msg:'نشست شما در دستگاه دیگری از همین نوع فعال شد؛ برای حفظ امنیت، این نشست پایان یافت.'});
+        await doSignOut();
+      }
+    }catch(e){}
+  },60000);
 }
 async function initSupabaseAuth(){
   if(!sb){authReadyResolve();return}
@@ -1873,6 +1984,35 @@ function getCaptchaToken(id){
   if(!TURNSTILE_SITEKEY)return undefined;
   try{return (window.turnstile&&cfWids[id]!=null)?(window.turnstile.getResponse(cfWids[id])||undefined):undefined}catch(e){return undefined}
 }
+/* کپچای PoW برای ورود/ثبت‌نام (مناسب کاربران ایرانی — بدون وابستگی به سرویس‌های تحریمی):
+   چالش از وارکر می‌گیرد، با SHA-256 حل می‌کند و سمت وارکر تأیید می‌شود؛ چالش یک‌بارمصرف است. */
+async function powSolve(){
+  const ch=await fetch('/api/pow/challenge').then(r=>r.json());
+  if(!ch||!ch.nonce||!ch.difficulty)throw new Error('چالش امنیتی دریافت نشد');
+  const sha=async s=>{const d=new TextEncoder().encode(s);const h=await crypto.subtle.digest('SHA-256',d);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')};
+  const pre='0'.repeat(ch.difficulty);
+  for(let s=0;s<8e6;s++){
+    const suffix=String(s);
+    const hex=await sha(ch.nonce+':'+suffix);
+    if(hex.startsWith(pre))return {nonce:ch.nonce,suffix};
+  }
+  throw new Error('حل چالش امنیتی ناموفق بود');
+}
+async function powGate(btn,txt){
+  const old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='در حال تأیید امنیتی…'}
+  try{
+    const pow=await powSolve();
+    const v=await fetch('/api/pow/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pow})}).then(r=>r.json());
+    if(!v||!v.ok)throw new Error(v&&v.error||'تأیید کپچا ناموفق بود');
+    return true;
+  }catch(e){
+    toast('تأیید امنیتی ناموفق بود: '+(e&&e.message||e),'err');
+    return false;
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=old}
+  }
+}
 function resetCaptcha(id){try{if(TURNSTILE_SITEKEY&&window.turnstile&&cfWids[id]!=null)window.turnstile.reset(cfWids[id])}catch(e){}}
 function rateLimitMsg(m){return (m.includes('over_email_send_rate_limit')||m.includes('rate limit'))?'سقف ارسال ایمیل فعلاً پر شده؛ چند دقیقهٔ دیگر دوباره امتحان کنید.':null}
 function fieldCheck(id,fn){
@@ -1960,6 +2100,8 @@ function initAuthForms(){
     if(!ok)return;
     if(!sb){toast('سرویس ورود در دسترس نیست؛ اتصال اینترنت را بررسی کنید.','err');return}
     const c=canonicalEmail(u);
+    /* کپچا: اگر Turnstile ست نشده باشد (کاربران ایرانی)، کپچای PoW اجرا می‌شود */
+    if(!TURNSTILE_SITEKEY&&!await powGate(byId('loginForm').querySelector('button[type=submit]')))return;
     const {data,error}=await sb.auth.signInWithPassword({email:c.email,password:p,options:{captchaToken:getCaptchaToken('login')}});
     resetCaptcha('login');
     if(error){
@@ -1997,6 +2139,8 @@ function initAuthForms(){
       toast('ثبت‌نام با ایمیل‌های موقت (فیک) مجاز نیست؛ لطفاً از یک ایمیل معتبر و دائمی — مثل جیمیل یا ایمیل سازمانی — استفاده کنید.','err');
       resetCaptcha('register');return;
     }
+    /* کپچا: اگر Turnstile ست نشده باشد (کاربران ایرانی)، کپچای PoW اجرا می‌شود */
+    if(!TURNSTILE_SITEKEY&&!await powGate(byId('registerForm').querySelector('button[type=submit]')))return;
     const {data,error}=await sb.auth.signUp({email:c.email,password:p,options:{data:{full_name:name,app:'adwan-site'},emailRedirectTo:location.origin+'/',captchaToken:getCaptchaToken('register')}});
     resetCaptcha('register');
     if(error){
@@ -2267,6 +2411,27 @@ function replyLocal(text){
   if(p){
     botSay(`${p.name} — ${p.tagline}\n${p.desc}\n💰 قیمت: ${p.price}`.replace('💰 ',''),[{label:'مشاهدهٔ جزئیات',run:()=>openProduct(p.id)},{label:'محصولات دیگر',run:()=>{location.hash='#products'}}]);
     return;
+  }
+  /* تطبیق هوشمند با کاتالوگ: امتیاز واژه‌های سؤال در نام/تگ‌لاین/توضیح/ویژگی‌ها/دستهٔ هر محصول */
+  const STOPW=['و','در','به','از','که','را','با','برای','است','می','چه','چطور','چگونه','یک','یا','من','ما','شما','هست','هستند','دارد','دارم','کنم','بشه','میخوام','می‌خوام','نیاز','مثل','فقط','خوب','بهتر','پیشنهاد','معرفی'];
+  const tokens=(q||'').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1&&!STOPW.includes(w));
+  if(tokens.length){
+    let best=null,bs=0,second=null,ss=0;
+    content.products.forEach(pr=>{
+      if(pr.enabled===false)return;
+      const hay=norm([pr.name,pr.cat,pr.tagline,pr.desc,(pr.features||[]).join(' '),(pr.tags||[]).join(' ')].join(' '));
+      let sc=0;
+      tokens.forEach(w=>{if(hay.includes(w))sc+=w.length>3?2:1});
+      if(sc>bs){second=best;ss=bs;best=pr;bs=sc}
+      else if(sc>ss){second=pr;ss=sc}
+    });
+    if(best&&bs>=2){
+      const acts=[{label:'جزئیات '+best.name,run:()=>openProduct(best.id)}];
+      if(second&&ss>=2)acts.push({label:'گزینهٔ دیگر: '+second.name,run:()=>openProduct(second.id)});
+      acts.push({label:'درخواست دمو',run:()=>{location.hash='#contact';setTimeout(()=>{byId('cfSubject').value='درخواست دمو از '+best.name;byId('cfName').focus()},600)}});
+      botSay(`بر اساس توضیح شما، مناسب‌ترین گزینه «${best.name}» است:\n${best.tagline||''}\n${(best.desc||'').slice(0,170)}${best.price?`\nقیمت: ${best.price}`:''}\nاگر بگویید دقیقاً برای چه کاری می‌خواهید، دقیق‌تر راهنمایی می‌کنم.`,acts);
+      return;
+    }
   }
   const INTENTS=[
     {re:/سلام|درود|وقت بخیر|hi|hello/,r:()=>{botSay(`سلام${u?' '+u.name:''}! من دستیار فروش آدوان هستم. 😊\nمی‌توانم دربارهٔ محصولات، قیمت‌ها و پیشنهاد مناسب‌ترین گزینه کمکتان کنم.`.replace(' 😊',''),[{label:'معرفی محصولات',run:()=>{location.hash='#products'}},{label:'پیشنهاد بده',run:()=>{location.hash='#advisor'}}])}},

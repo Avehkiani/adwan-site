@@ -198,7 +198,7 @@ async function apiChat(req, env) {
   if (!b || !b.message) return j({ error: 'bad_request' }, 400);
   const c = await fetchSiteContent(env);
   const products = ((c && c.products) || []).filter(p => p.enabled !== false).slice(0, 10)
-    .map(p => ({ name: p.name, tagline: p.tagline, desc: trunc(p.desc, 200), price: p.price, tags: (p.tags || []).slice(0, 4) }));
+    .map(p => ({ name: p.name, cat: p.cat, tagline: p.tagline, desc: trunc(p.desc, 220), features: (p.features || []).slice(0, 6), price: p.price, tags: (p.tags || []).slice(0, 4) }));
   const faqs = ((c && c.faq) || []).filter(f => f.enabled !== false).slice(0, 12).map(f => ({ q: trunc(f.q, 120), a: trunc(f.a, 300) }));
   const contact = (c && c.contact) || {};
   const brand = (c && c.brand) || {};
@@ -213,6 +213,7 @@ async function apiChat(req, env) {
 
 قواعد پاسخ:
 - فارسی، حرفه‌ای و گرم؛ حداکثر ۵-۶ خط.
+- کاربر را بر اساس نیازش به «درست‌ترین محصول از فهرست بالا» راهنمایی کن: اول نیاز را تشخیص بده، بعد بهترین تطبیق را با ذکر دلیل معرفی کن؛ فقط محصولی را پیشنهاد بده که در فهرست هست.
 - اگر سؤال خارج از حوزهٔ آدوان بود، مودبانه بگو فقط دربارهٔ آدوان و محصولاتش می‌توانی کمک کنی و یکی از موضوعات بالا را پیشنهاد بده.
 - اگر یکی از محصولات بالا مرتبط بود، در پایان خط جدید بنویس: [پیشنهاد: نام دقیق محصول]`;
   const msgs = [{ role: 'system', content: sys }];
@@ -232,6 +233,72 @@ async function apiChat(req, env) {
   const reply = out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content;
   if (!reply) return j({ error: 'llm_empty' }, 502);
   return j({ reply: String(reply).slice(0, 2500), llm: true });
+}
+
+/* ---------- نشست‌های فعال: هر پلتفرم (موبایل/دسکتاپ) فقط یک نشست ----------
+   جدول user_sessions با SQL (اسکریپت در پنل) ساخته می‌شود؛ این نقطه با JWT کاربر
+   هنگام heartbeat صدا زده می‌شود و اگر نشستِ جدیدتری همان پلتفرم فعال باشد،
+   کلاینت قدیمی را «جایگزین‌شده» علامت می‌دهد تا خودش خارج شود. */
+function platformFromUA(ua) {
+  ua = (ua || '').toLowerCase();
+  if (/ipad|tablet/.test(ua)) return 'tablet';
+  if (/iphone|ipod|android.*mobile|mobile|phone/.test(ua)) return 'mobile';
+  return 'desktop';
+}
+async function sessionHeartbeat(req, env) {
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return j({ error: 'unauthorized' }, 401);
+  let payload = null;
+  try { payload = JSON.parse(atob(auth.slice(7).split('.')[1].replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(auth.slice(7).split('.')[1].length / 4) * 4, '='))); } catch (e) {}
+  const ur = await fetch(env.SB_URL + '/auth/v1/user', { headers: { 'apikey': env.SB_KEY, 'authorization': auth } });
+  if (!ur.ok) return j({ error: 'unauthorized' }, 401);
+  const user = await ur.json().catch(() => null);
+  if (!user || !user.id) return j({ error: 'unauthorized' }, 401);
+  const sid = (payload && payload.session_id) || ('legacy:' + user.id + ':' + platformFromUA(req.headers.get('user-agent')));
+  const platform = platformFromUA(req.headers.get('user-agent'));
+  const device = trunc((req.headers.get('user-agent') || '').replace(/\s+/g, ' '), 110);
+  const now = new Date().toISOString();
+  /* اگر ردیف نشست موجود است فقط last_seen به‌روز شود (created_at ثابت بماند) */
+  const ex = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid) + '&select=session_id,created_at');
+  const exRows = ex.ok ? await ex.json().catch(() => []) : [];
+  let ok;
+  if (ex.ok && exRows.length) {
+    ok = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid), { method: 'PATCH', body: JSON.stringify({ last_seen: now }) });
+  } else {
+    ok = await sbRest(env, '/rest/v1/user_sessions', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ session_id: sid, user_id: user.id, email: user.email || '', platform, device, created_at: now, last_seen: now }) });
+  }
+  if (!ok.ok) {
+    const t = await ok.text().catch(() => '');
+    if (/PGRST205|42P01|does not exist/i.test(t)) return j({ ok: false, needSql: true, detail: 'جدول user_sessions ساخته نشده است — اسکریپت SQL در تب تنظیمات پنل موجود است.' });
+    return j({ ok: false, detail: t.slice(0, 160) });
+  }
+  /* newest created_at همان پلتفرم برنده است؛ اگر نشست فعالِ جدیدتری هست، این نشست بیرون می‌رود */
+  const all = await sbRest(env, '/rest/v1/user_sessions?user_id=eq.' + user.id + '&platform=eq.' + platform + '&order=created_at.desc&limit=10&select=session_id,created_at,last_seen');
+  const rows = all.ok ? await all.json().catch(() => []) : [];
+  const newest = rows[0];
+  const superseded = !!(newest && newest.session_id !== sid && newest.last_seen && Date.parse(newest.last_seen) > Date.now() - 90e3);
+  return j({ ok: true, superseded, platform });
+}
+/* فهرست نشست‌ها برای مدیر: دستگاه، پلتفرم، آخرین حضور */
+async function apiSessions(req, env) {
+  if (!(await isAdminUser(req, env))) return j({ error: 'forbidden' }, 403);
+  const u = new URL(req.url);
+  const email = u.searchParams.get('email');
+  let path = '/rest/v1/user_sessions?order=last_seen.desc&limit=300&select=session_id,user_id,email,platform,device,created_at,last_seen';
+  if (email) path += '&email=ilike.' + encodeURIComponent(email);
+  const r = await sbRest(env, path);
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    if (/PGRST205|42P01|does not exist/i.test(t)) return j({ needSql: true, sessions: [] });
+    return j({ error: 'upstream', detail: t.slice(0, 160), sessions: [] });
+  }
+  return j({ sessions: await r.json().catch(() => []) });
+}
+/* نقطهٔ تأیید مستقل کپچای PoW (برای ورود/ثبت‌نام پنل) */
+async function powVerifyEndpoint(req, env) {
+  const b = await req.json().catch(() => null);
+  const err = await powVerify(env, b && b.pow);
+  return j({ ok: !err, error: err || '' });
 }
 
 /* ---------- سئو: خواندن متا از محتوا + تزریق در HTML + JSON-LD + sitemap پویا ---------- */
@@ -354,6 +421,9 @@ export default {
     if (url.pathname === '/api/chat') return j({ llm: !!env.LLM_API_KEY });
     if (url.pathname === '/api/access') return apiAccess(request, env);
     if (url.pathname === '/api/block-webhook' && request.method === 'POST') return apiBlockWebhook(request, env);
+    if (url.pathname === '/api/session/heartbeat' && request.method === 'POST') return sessionHeartbeat(request, env);
+    if (url.pathname === '/api/sessions') return apiSessions(request, env);
+    if (url.pathname === '/api/pow/verify' && request.method === 'POST') return powVerifyEndpoint(request, env);
     if (url.pathname === '/sitemap.xml') return sitemapXML(env);
     /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
     const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&

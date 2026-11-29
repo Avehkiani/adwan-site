@@ -6,7 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='2' y='2' width='40' height='40' rx='12' fill='%230a6ee0'/%3E%3Cpath d='M12 30c4-1 6-3 6.5-6.5C19 20 21 18 25 17.5 28.5 17 30.5 15 31.5 12' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='30' r='2.6' fill='%23fff'/%3E%3Ccircle cx='31.5' cy='12' r='2.6' fill='%23fff'/%3E%3C/svg%3E">
 <title>پنل مدیریت — آدوان</title>
+<link rel="preload" href="/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* فونت محلی مشترک با سایت — همهٔ پلتفرم‌ها یکسان، بدون فلش فونت */
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
 :root{--bg:#f7f8fa;--card:#ffffff;--text:#1c1e26;--muted:#6a7080;--border:#e5e7ee;--accent:#4f6ef7;--accent-2:#8b5cf6;--ok:#30d158;--err:#ff453a;--shadow:0 10px 34px -12px rgba(28,30,38,.18)}
 [data-theme=dark]{--bg:#0e1016;--card:#161923;--text:#eef0f6;--muted:#9aa0b0;--border:#262a36;--shadow:0 10px 34px -12px rgba(0,0,0,.5)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,9 +74,12 @@ select.role{border:1px solid var(--border);background:var(--bg);color:var(--text
 .iconpick-btn:hover{border-color:var(--accent);color:var(--accent)}
 .iconpick-btn svg{width:16px;height:16px;color:var(--accent)}
 .iconpick{position:relative;display:inline-block}
+.iconpick-panel[hidden]{display:none!important}
 .iconpick-panel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:95;width:268px;max-width:88vw;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.6rem;box-shadow:var(--shadow);display:grid;gap:.5rem}
 .iconpick-panel [data-ic-search]{width:100%;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)}
 .iconpick-panel .icongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;max-height:208px;overflow:auto;padding:2px}
+.iconpick-close{justify-self:end;background:none;border:none;color:var(--muted);font:inherit;font-size:.72rem;cursor:pointer;padding:.15rem .4rem;border-radius:8px}
+.iconpick-close:hover{color:var(--text);background:var(--bg)}
 .icongrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:.3rem;max-height:230px;overflow:auto}
 .icopt{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.42rem .15rem;border:1px solid transparent;border-radius:10px;background:none;cursor:pointer;color:var(--text)}
 .icopt svg{width:19px;height:19px;color:var(--accent)}
@@ -215,7 +225,7 @@ function iconPickBtn(cur,targetId,dataK){
     <button type="button" class="iconpick-btn" data-ic-toggle title="انتخاب آیکون">${AIcon(cur,16)}<span>${esc(cur||'انتخاب آیکون…')}</span></button>
     <input type="hidden" class="iconpick-val" id="${esc(targetId)}" value="${esc(cur)}"${dataK?` data-k="${esc(dataK)}"`:''}>
     <span class="iconpick-panel" data-ic-panel hidden>
-      <input type="text" data-ic-search placeholder="جستجوی آیکون…">
+      <span style="display:flex;align-items:center;gap:.4rem"><input type="text" data-ic-search placeholder="جستجوی آیکون…"><button type="button" class="iconpick-close" data-ic-close>✕ بستن</button></span>
       <span class="icongrid" data-ic-grid></span>
     </span></span>`;
 }
@@ -345,6 +355,13 @@ document.addEventListener('input',e=>{
       .map(n=>`<button type="button" class="icopt" data-name="${n}">${AIcon(n,20)}<small>${n}</small></button>`).join('')||'<span class="muted">آیکونی یافت نشد.</span>';
   };
   document.addEventListener('click',e=>{
+    const closeBtn=e.target.closest('[data-ic-close]');
+    if(closeBtn){
+      const wrap=closeBtn.closest('[data-icp]');
+      const panel=wrap.querySelector('[data-ic-panel]');
+      if(panel)panel.hidden=true;
+      return;
+    }
     const btn=e.target.closest('[data-ic-toggle]');
     if(btn){
       const wrap=btn.closest('[data-icp]');
@@ -366,7 +383,13 @@ document.addEventListener('input',e=>{
       if(panel)panel.hidden=true;
       return;
     }
+    /* هر کلیک بیرون از پیکر (حتی روی فیلدهای فرم) همهٔ پنل‌ها را می‌بندد */
     if(!e.target.closest('[data-icp]'))document.querySelectorAll('[data-ic-panel]').forEach(p=>p.hidden=true);
+  });
+  /* ورود فوکوس به هر فیلد دیگر هم پنل را می‌بندد (حتی با Tab یا کلیک روی label) */
+  document.addEventListener('focusin',e=>{
+    if(e.target.closest('[data-icp]'))return;
+    document.querySelectorAll('[data-ic-panel]').forEach(p=>p.hidden=true);
   });
   document.addEventListener('input',e=>{
     const s=e.target.closest('[data-ic-search]');
@@ -473,14 +496,25 @@ async function loadContent(){
 }
 
 /* ---------- قالب اصلی ---------- */
+/* دسترسی تب‌ها: مدیر کل همه را دارد؛ مدیر اجرایی فقط تب‌های مجاز در profiles.perms */
+function canI(id){
+  if(!ME)return false;
+  if(ME.role==='admin')return true;
+  return ME.role==='manager'&&Array.isArray(ME.perms)&&ME.perms.includes(id);
+}
 function draw(){
-  const tabsHtml=`<nav class="tabs" id="tabs" aria-label="بخش‌های پنل">${TABS.map(([id,label])=>`<button data-tab="${id}" class="${id===tab?'active':''}">${esc(label)}${id==='messages'&&unread?`<span class="badge">${faNum(unread)}</span>`:''}</button>`).join('')}</nav>`;
+  const allowed=TABS.filter(([id])=>canI(id));
+  const tabsHtml=`<nav class="tabs" id="tabs" aria-label="بخش‌های پنل">${allowed.map(([id,label])=>`<button data-tab="${id}" class="${id===tab?'active':''}">${esc(label)}${id==='messages'&&unread?`<span class="badge">${faNum(unread)}</span>`:''}</button>`).join('')}</nav>`;
   byId('main').innerHTML=tabsHtml+'<div id="pane"></div>';
   byId('tabs').addEventListener('click',e=>{
     const b=e.target.closest('[data-tab]');if(!b)return;
     tab=b.dataset.tab;draw();
   });
   const pane=byId('pane');
+  if(!canI(tab)){
+    pane.innerHTML='<h2>دسترسی ندارید</h2><p class="sub">این بخش برای نقش شما باز نشده است. با مدیر کل تماس بگیرید.</p>';
+    return;
+  }
   ({content:tabContent,products:tabProducts,blog:tabBlog,faq:tabFaq,messages:tabMessages,inbox:tabInbox,users:tabUsers,news:tabNews,stats:tabStats,seo:tabSEO,audit:tabAudit,status:tabStatus,settings:tabSettings})[tab](pane);
 }
 
@@ -508,6 +542,10 @@ function tabContent(pane){
     <div class="f-row">
       <div class="field"><label>خط اعتماد زیر دکمه‌ها (اطلاعات نمایشی — کاملاً از پنل)</label><input data-k="hero.trustText" value="${esc(h.trustText||'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**')}"><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">قسمت بین **…** بولد می‌شود؛ اگر نمی‌خواهید نمایش داده شود، کلید زیر را خاموش کنید یا متن را خالی بگذارید.</small></div>
       <div class="field"><label>نمایش خط اعتماد</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.5rem 0"><input type="checkbox" data-check="hero.trustEnabled" ${h.trustEnabled!==false?'checked':''}> نمایش خط اعتماد در صفحهٔ اصلی</label></div>
+      <div class="field"><label>ستاره‌های تزئینی منظومه</label>
+        <label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" data-check="settings.stars.enabled" ${(content.settings&&content.settings.stars&&content.settings.stars.enabled===false)?'':'checked'}> نمایش ستاره‌های تزئینی در پس‌زمینهٔ منظومه</label>
+        <div style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.82rem">تعداد:</span><input data-k="settings.stars.count" type="number" min="0" max="24" value="${faNum((content.settings&&content.settings.stars&&content.settings.stars.count)||8)}" style="width:90px;padding:.5rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"><small class="muted">۰ یعنی حذف کامل؛ حداکثر ۲۴.</small></div>
+      </div>
     </div>
     ${fld('عنوان هیرو (می‌تواند شامل <span class="grad-text"> باشد)',h.title,'hero.title')}
     ${fld('توضیح هیرو',h.lead,'hero.lead','textarea')}
@@ -683,6 +721,8 @@ function tabProducts(pane){
   const drawList=()=>{
     byId('list').innerHTML=content.products.map((p,i)=>`<div class="row">
       <div class="grow"><b>${esc(p.name)}</b> ${p.enabled===false?'<span class="tag delx">غیرفعال</span>':''}<small>${esc(p.cat||'')} — ${esc(p.price||'')}</small></div>
+      <button class="iconbtn" data-moveup="${i}" title="یک جایگاه بالاتر" ${i===0?'disabled':''}>▲</button>
+      <button class="iconbtn" data-movedown="${i}" title="یک جایگاه پایین‌تر" ${i===content.products.length-1?'disabled':''}>▼</button>
       <button class="iconbtn" data-toggle="${i}">${p.enabled===false?'فعال‌سازی':'غیرفعال'}</button>
       <button class="iconbtn" data-edit="${i}">ویرایش</button>
       <button class="iconbtn del" data-del="${i}">حذف</button></div>`).join('')||'<p class="muted">محصولی وجود ندارد.</p>';
@@ -692,22 +732,46 @@ function tabProducts(pane){
     const prevStyle='width:56px;height:56px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);padding:4px';
     const iconImgVal=(p&&p.iconImg)||'';
     const dkey='product:'+(idx===undefined?'new':(p.id||'new'));
+    /* سطر ویرایشگر دکمه‌های اقدام: متن + آیکون + لینک */
+    const ctaRow=(c,i)=>`<div class="f-row cta-row" style="flex-wrap:wrap;align-items:end;gap:.5rem;margin-bottom:.45rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.6rem">
+      <div class="field" style="min-width:140px"><label>متن دکمه</label><input class="cta-label" value="${esc(c.label||'')}" placeholder="درخواست دمو"></div>
+      <div class="field" style="min-width:150px"><label>آیکون</label><div>${iconPickBtn(c.icon,'ctaIcon'+i,null)}</div></div>
+      <div class="field" style="flex:1;min-width:170px"><label>لینک (اختیاری)</label><input class="cta-link" dir="ltr" value="${esc(c.link||'')}" placeholder="https://app.adwan.ir/…"></div>
+      <button type="button" class="iconbtn del" data-cta-del>حذف</button></div>`;
     openFormModal(`<h3 style="margin:0 0 .6rem">${idx===undefined?'محصول جدید':'ویرایش «'+esc(p.name)+'»'}</h3>
       <div class="f-row"><div class="field"><label>نام محصول *</label><input data-k="name" value="${esc(p.name||'')}" placeholder="مثلاً: آدوان هاب"></div>
       <div class="field"><label>دسته‌بندی <small class="muted">(از بخش مدیریت دسته‌بندی‌ها)</small></label><select data-k="cat">${catOpts(p.cat)}</select></div></div>
       <div class="f-row"><div class="field"><label>آیکون نامی محصول</label><div>${iconPickBtn(p.icon,'pIconSel','icon')}</div><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">اگر تصویر بدهید همان استفاده می‌شود؛ وگرنه این آیکون.</small></div>
-      <div class="field"><label>آیکون تصویری (PNG/JPG/WebP/SVG)</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div style="display:flex;align-items:center;gap:.6rem;margin-top:.4rem;min-height:56px"><img id="iconPrev" src="${esc(iconImgVal)}" alt="" style="${prevStyle}${iconImgVal?'':'display:none'}"><button type="button" class="btn sm" id="iconClear">حذف تصویر</button></div></div></div>
+      <div class="field"><label>آیکون تصویری (PNG/JPG/WebP/SVG)</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div style="display:flex;align-items:center;gap:.6rem;margin-top:.4rem;min-height:56px"><img id="iconPrev" src="${esc(iconImgVal)}" alt="" style="${prevStyle}${iconImgVal?'':'display:none'}"><button type="button" class="btn sm" id="iconClear">حذف تصویر</button></div>
+      <label style="display:flex;gap:.4rem;align-items:center;font-size:.78rem;margin-top:.35rem"><input type="checkbox" id="iconTint" ${p.iconTint!==false?'checked':''}> همرنگ شدن خودکار آیکون تصویری با تم سایت (در همهٔ تم‌ها هماهنگ می‌ماند)</label></div></div>
       ${tagsField('برچسب‌ها (خودکار جدا می‌شوند)',p.tags||[],'tags','با کاما یا ویرگول جدا کنید؛ زیر محصول به‌صورت برچسب‌های کوچک نمایش داده می‌شود. برچسب اصلی = اولین مورد.')}
       <div class="f-row"><div class="field"><label>تگ‌لاین (شعار کوتاه)</label><input data-k="tagline" list="taglineSug" value="${esc(p.tagline||'')}" placeholder="یک جملهٔ جذاب دربارهٔ کار محصول"><datalist id="taglineSug">${[...new Set(content.products.map(x=>x.tagline).filter(Boolean))].map(t=>`<option>${esc(t)}</option>`).join('')}</datalist><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">این جمله درست زیر نام محصول، در کارت‌ها، مدارها و پنجرهٔ محصول دیده می‌شود — اولین چیزی است که بازدیدکننده دربارهٔ محصول می‌خواند؛ کوتاه و مشخص بنویسید (مثلاً «کنترل مرکزی فضای کار هوشمند شما»).</small></div></div>
       ${fld('توضیحات کامل',p.desc,'desc','textarea')}
       ${listFld('ویژگی‌ها (هر خط یک مورد)',p.features||[],'features',4)}
+      <div class="field" style="margin:.6rem 0">
+        <label>دکمه‌های اقدام محصول (متن + آیکون + لینک اختیاری)</label>
+        <small class="muted" style="font-size:.72rem;display:block;margin:.2rem 0 .5rem">هر دکمه با لینک، بازدیدکننده را به همان آدرس می‌برد؛ بدون لینک، جریان «درخواست دمو» اجرا می‌شود. اگر هیچ دکمه‌ای تعریف نکنید، پیش‌فرض «درخواست دمو» نمایش داده می‌شود. مثال: «دانلود بروشور»، «استفاده در نسخهٔ وب»، «مشاهدهٔ تعرفه».</small>
+        <div id="ctaWrap">${(p.ctas||[]).map((c,i)=>ctaRow(c,i)).join('')}</div>
+        <button type="button" class="btn sm" id="ctaAdd">+ افزودن دکمهٔ اقدام</button>
+      </div>
       <div class="f-row">${fld('قیمت',p.price,'price')}<div class="field"><label>وضعیت نمایش</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.5rem 0"><input type="checkbox" data-k="enabled" data-checked="${p.enabled!==false?'1':''}" ${p.enabled!==false?'checked':''}> نمایش این محصول در سایت</label></div></div>
       <div class="actions" style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem"><button class="btn sm" id="cancelBtn">انصراف</button><button class="btn primary sm" id="saveBtn">ذخیره</button></div>`);
     /* پیش‌نویس خودکار + محافظ بستن تصادفی */
     formModal()._iconImg=iconImgVal;
     if(restoreFormDraft(dkey,formModal()))toast('پیش‌نویس ذخیره‌شدهٔ قبلی بازیابی شد.');
     armFormGuard(dkey,formModal());
-    byId('cancelBtn').addEventListener('click',()=>closeFormModal());
+    /* دکمه‌های اقدام: افزودن/حذف سطر */
+    byId('ctaAdd').addEventListener('click',()=>{
+      const wrap=byId('ctaWrap');
+      const i=wrap.querySelectorAll('.cta-row').length;
+      wrap.insertAdjacentHTML('beforeend',ctaRow({},i));
+    });
+    formModal().addEventListener('click',e=>{
+      const del=e.target.closest('[data-cta-del]');
+      if(del)del.closest('.cta-row').remove();
+    });
+    /* انصراف = ریست کامل: پیش‌نویس پاک و فرم از نو باز می‌شود */
+    byId('cancelBtn').addEventListener('click',()=>{clearFormDraft(dkey);closeFormModal(true);toast('فرم بازنشانی شد.')});
     byId('iconFile').addEventListener('change',async e=>{
       const f=e.target.files&&e.target.files[0];if(!f)return;
       try{
@@ -728,7 +792,14 @@ function tabProducts(pane){
       if(!obj.name||!obj.name.trim()){toast('نام محصول الزامی است.');return}
       obj.tags=collectTags(m,'tags');
       obj.iconImg=m._iconImg||'';
+      obj.iconTint=!byId('iconTint')||byId('iconTint').checked;
       obj.enabled=!!m.querySelector('[data-k="enabled"]').checked;
+      /* جمع‌آوری دکمه‌های اقدام از سطرهای ویرایشگر */
+      obj.ctas=[...m.querySelectorAll('.cta-row')].map(r=>({
+        label:(r.querySelector('.cta-label')||{}).value||'',
+        icon:(r.querySelector('.iconpick-val')||{}).value||'',
+        link:(r.querySelector('.cta-link')||{}).value||''
+      })).filter(c=>c.label.trim());
       /* برچسب‌ها به فهرست عمومی هم اضافه می‌شوند تا پیشنهاد شوند */
       obj.tags.forEach(t=>{if(!content.tags.includes(t))content.tags.push(t)});
       if(obj.cat&&!content.categories.includes(obj.cat))content.categories.push(obj.cat);
@@ -750,6 +821,16 @@ function tabProducts(pane){
   draw();
   byId('addBtn').addEventListener('click',()=>showForm(null,undefined));
   pane.addEventListener('click',async e=>{
+    const up=e.target.closest('[data-moveup]'),dn=e.target.closest('[data-movedown]');
+    if(up||dn){
+      const i=+(up||dn).dataset[up?'moveup':'movedown'];
+      const j=up?i-1:i+1;
+      if(j<0||j>=content.products.length)return;
+      [content.products[i],content.products[j]]=[content.products[j],content.products[i]];
+      drawList();
+      if(await saveContent('ترتیب محصولات به‌روز شد — مدارها و کارت‌های سایت هم به همین ترتیب نمایش داده می‌شوند.'))drawList();
+      return;
+    }
     const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),tg=e.target.closest('[data-toggle]'),
           cr=e.target.closest('[data-cat-rename]'),cd=e.target.closest('[data-cat-del]'),td=e.target.closest('[data-tag-del]');
     if(ed){showForm(content.products[+ed.dataset.edit],+ed.dataset.edit);return}
@@ -835,7 +916,7 @@ function tabBlog(pane){
     /* پیش‌نویس خودکار + محافظ بستن تصادفی */
     if(restoreFormDraft(dkey,formModal()))toast('پیش‌نویس ذخیره‌شدهٔ قبلی بازیابی شد.');
     armFormGuard(dkey,formModal());
-    byId('cancelBtn').addEventListener('click',()=>closeFormModal());
+    byId('cancelBtn').addEventListener('click',()=>{clearFormDraft(dkey);closeFormModal(true);toast('فرم بازنشانی شد.')});
     byId('saveBtn').addEventListener('click',async()=>{
       const obj=collectForm(formModal(),b);
       if(!obj.title||!obj.title.trim()){toast('عنوان الزامی است.');return}
@@ -888,7 +969,7 @@ function tabFaq(pane){
       <div class="actions" style="display:flex;gap:.6rem;justify-content:flex-end"><button class="btn sm" id="cancelBtn">انصراف</button><button class="btn primary sm" id="saveBtn">ذخیره</button></div>`);
     if(restoreFormDraft(dkey,formModal()))toast('پیش‌نویس ذخیره‌شدهٔ قبلی بازیابی شد.');
     armFormGuard(dkey,formModal());
-    byId('cancelBtn').addEventListener('click',()=>closeFormModal());
+    byId('cancelBtn').addEventListener('click',()=>{clearFormDraft(dkey);closeFormModal(true);toast('فرم بازنشانی شد.')});
     byId('saveBtn').addEventListener('click',async()=>{
       const obj=collectForm(formModal(),f);
       if(!obj.q||!obj.q.trim()){toast('متن پرسش الزامی است.');return}
@@ -973,19 +1054,65 @@ async function tabUsers(pane){
       const blTxt=active?(forever?'مسدود دائمی':'مسدود تا '+bl.toLocaleDateString('fa-IR')):'';
       return `<div class="row">
       <div class="grow"><b>${esc(u.full_name||'—')}</b><small dir="auto">${esc(u.email||'')}${u.created_at?' — '+esc(new Date(u.created_at).toLocaleDateString('fa-IR')):''}</small>${active?`<small><span class="tag blocked">⛔ ${esc(blTxt)}</span>${u.blocked_reason?`<span class="muted"> — ${esc(u.blocked_reason)}</span>`:''}</small>`:''}</div>
-      <span class="tag ${u.role==='admin'?'admin':'user'}">${u.role==='admin'?'مدیر':'کاربر'}</span>
+      <span class="tag ${u.role==='admin'?'admin':(u.role==='manager'?'user':'user')}">${u.role==='admin'?'مدیر کل':(u.role==='manager'?'مدیر اجرایی':'کاربر')}</span>
       ${ME&&u.id===ME.id?'<span class="muted">خودتان</span>':`
       <button class="btn sm ${active?'primary':''}" data-blockedit="${esc(u.id)}" data-email="${esc(u.email||'')}">${active?'ویرایش مسدودی':'مسدودسازی'}</button>
       ${active?'<button class="btn sm" data-blocklift="'+esc(u.id)+'">رفع مسدودی</button>':''}
       <select class="role" data-id="${esc(u.id)}" data-role="${esc(u.role||'user')}" aria-label="تغییر نقش">
-        <option value="user" ${u.role!=='admin'?'selected':''}>کاربر</option>
-        <option value="admin" ${u.role==='admin'?'selected':''}>مدیر</option></select>`}
-    </div>`}).join('')}</div>`;
+        <option value="user" ${u.role!=='admin'&&u.role!=='manager'?'selected':''}>کاربر</option>
+        <option value="manager" ${u.role==='manager'?'selected':''}>مدیر اجرایی</option>
+        <option value="admin" ${u.role==='admin'?'selected':''}>مدیر کل</option></select>`}
+    </div>`}).join('')}</div>
+  <div class="card" id="permsCard" style="margin-top:1rem"><h3>دسترسی مدیران اجرایی</h3>
+    <small class="muted" style="display:block;margin-bottom:.6rem">برای هر «مدیر اجرایی» مشخص کنید کدام بخش‌های پنل را می‌بیند. مدیر کل همیشه به همه‌جا دسترسی دارد. اگر ستون دسترسی‌ها در دیتابیس نیست، اسکریپت SQL تب تنظیمات را اجرا کنید.</small>
+    ${rows.filter(u=>u.role==='manager').map(u=>{
+      const perms=Array.isArray(u.perms)?u.perms:[];
+      return `<div class="row" style="flex-wrap:wrap;align-items:flex-start" data-perm-row="${esc(u.id)}">
+        <b style="min-width:180px">${esc(u.full_name||u.email||'')}</b>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap;flex:1">${TABS.map(([id,label])=>`<label style="display:inline-flex;gap:.3rem;align-items:center;font-size:.8rem;border:1px solid var(--border);border-radius:9px;padding:.25rem .55rem"><input type="checkbox" data-perm="${id}" ${perms.includes(id)?'checked':''}> ${esc(label)}</label>`).join('')}</div>
+        <button class="btn sm primary" data-perm-save="${esc(u.id)}">ذخیرهٔ دسترسی‌ها</button>
+      </div>`}).join('')||'<span class="muted">هنوز مدیر اجرایی ندارید — نقش یک کاربر را «مدیر اجرایی» کنید تا اینجا ظاهر شود.</span>'}
+  </div>
+  <div class="card" id="sessionsCard" style="margin-top:1rem"><h3>نشست‌های فعال دستگاه‌ها</h3>
+    <small class="muted" style="display:block;margin-bottom:.6rem">هر دستگاه (موبایل/تبلت/دسکتاپ) یک نشست فعال دارد؛ ورود جدید همان پلتفرم، نشست قبلی را بعد از حداکثر ~۶۰ ثانیه بیرون می‌کند. آمار کامل در جدول زیر.</small>
+    <div id="sessList"><span class="muted">در حال دریافت…</span></div>
+  </div>`;
   $$('select.role',pane).forEach(sel=>sel.addEventListener('change',async()=>{
     const {error}=await sb.from('profiles').update({role:sel.value}).eq('id',sel.dataset.id);
-    if(error){toast('تغییر نقش ناموفق: '+error.message);sel.value=sel.dataset.role;return}
+    if(error){toast('تغییر نقش ناموفق: '+error.message+(String(error.message).includes('column')?' — اسکریپت SQL تب تنظیمات را اجرا کنید.':''));sel.value=sel.dataset.role;return}
     toast('نقش کاربر بروزرسانی شد.');draw();
   }));
+  /* ذخیرهٔ دسترسی‌های مدیر اجرایی (profiles.perms) */
+  $$('[data-perm-save]',pane).forEach(b=>b.addEventListener('click',async()=>{
+    const rowEl=pane.querySelector(`[data-perm-row="${b.dataset.permSave}"]`);
+    if(!rowEl)return;
+    const perms=[...rowEl.querySelectorAll('[data-perm]')].filter(c=>c.checked).map(c=>c.dataset.perm);
+    const {error}=await sb.from('profiles').update({perms}).eq('id',b.dataset.permSave);
+    if(error){toast('ذخیرهٔ دسترسی‌ها ناموفق: '+error.message+(String(error.message).includes('column')?' — اسکریپت SQL تب تنظیمات را اجرا کنید.':''));return}
+    toast('دسترسی‌ها ذخیره شد — از ورود بعدیِ مدیر اجرایی اعمال می‌شود.');
+  }));
+  /* نشست‌های فعال: از وارکر (سرویس‌کی) خوانده می‌شود */
+  (async()=>{
+    try{
+      const tk=await adminToken();
+      const r=await fetch('/api/sessions',{headers:{'authorization':'Bearer '+tk}});
+      const out=await r.json();
+      const el=byId('sessList');if(!el)return;
+      if(out.needSql){
+        el.innerHTML='<span class="muted">جدول user_sessions ساخته نشده است — اسکریپت SQL را از تب تنظیمات در SQL Editor اجرا کنید.</span>';
+        return;
+      }
+      const ss=out.sessions||[];
+      if(!ss.length){el.innerHTML='<span class="muted">هنوز نشستی ثبت نشده — بعد از ورود کاربران (حداکثر ۶۰ ثانیه) نمایش داده می‌شود.</span>';return}
+      const plat={'mobile':'📱 موبایل','tablet':'📟 تبلت','desktop':'💻 دسکتاپ'};
+      el.innerHTML=ss.slice(0,60).map(s=>{
+        const active=s.last_seen&&Date.parse(s.last_seen)>Date.now()-90e3;
+        return `<div class="row" style="padding:.3rem 0"><span class="grow"><b>${esc(s.email||'—')}</b><small dir="ltr" style="display:block;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.device||'')}</small></span><span class="tag ${active?'admin':'user'}">${plat[s.platform]||esc(s.platform)}</span><span class="muted" style="font-size:.74rem">${active?'فعال':'آخرین: '+esc(new Date(s.last_seen).toLocaleString('fa-IR'))}</span></div>`;
+      }).join('');
+    }catch(e){
+      const el=byId('sessList');if(el)el.innerHTML='<span class="muted">دریافت نشست‌ها ناموفق بود.</span>';
+    }
+  })();
   /* ---------- مسدودسازی حرفه‌ای: دلیل پیش‌فرض + پیام نمایشی + مدت + دامنهٔ کل/محصول ---------- */
   $$('[data-blocklift]',pane).forEach(b=>b.addEventListener('click',async()=>{
     if(!confirm('مسدودی این حساب برداشته شود؟'))return;
@@ -1231,6 +1358,33 @@ function tabSettings(pane){
     ${fld('آدرس وب‌هوک مسدودسازی (https)',(content.settings&&content.settings.blockWebhook)||'','settings.blockWebhook','text','https://app-shoma.ir/api/advan-block')}
     <div class="actions"><button class="btn sm" id="testHookBtn">ارسال رویداد آزمایشی</button><button class="btn primary sm" id="saveHookBtn">ذخیرهٔ آدرس</button></div>
   </div>
+  <div class="card"><h3>اسکریپت‌های دیتابیس (یک‌بار در SQL Editor اجرا کنید)</h3>
+    <p class="muted" style="font-size:.8rem;line-height:1.9">برای «نشست تک‌فعال هر پلتفرم» و «دسترسی مدیران اجرایی» این دو ستون/جدول لازم است. مسیر: <b>Supabase → SQL Editor → New query → چسباندن → Run</b>.</p>
+    <textarea id="sqlArea" rows="10" dir="ltr" class="mono" style="width:100%;font-size:.72rem;padding:.7rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)">-- ۱) ستون‌های نقش و دسترسی مدیران
+alter table profiles add column if not exists role text default 'user';
+alter table profiles add column if not exists perms text[] default '{}';
+
+-- ۲) جدول نشست‌های فعال دستگاه‌ها
+create table if not exists user_sessions(
+  session_id text primary key,
+  user_id uuid not null,
+  email text,
+  platform text not null,
+  device text,
+  created_at timestamptz default now(),
+  last_seen timestamptz default now()
+);
+alter table user_sessions enable row level security;
+
+-- ۳) فقط مدیر کل یا مدیر اجراییِ دارای دسترسی می‌تواند پروفایل‌ها را ویرایش کند
+drop policy if exists "admins manage profiles" on profiles;
+create policy "admins manage profiles" on profiles
+for update using (
+  exists(select 1 from profiles p where p.id = auth.uid() and p.role in ('admin','manager'))
+);
+</textarea>
+    <div class="actions"><button class="btn sm" id="copySqlBtn">کپی اسکریپت</button></div>
+  </div>
   <div class="card"><h3>پشتیبان محتوا</h3>
     <p class="muted">خروجی JSON از محتوای فعلی، یا بازیابی از یک فایل/متن قبلی.</p>
     <div class="actions"><button class="btn sm" id="expBtn">خروجی JSON</button><button class="btn sm" id="impBtn">ورود JSON</button></div>
@@ -1246,6 +1400,11 @@ function tabSettings(pane){
     const {error}=await sb.auth.updateUser({password:next});
     if(error){toast('تغییر رمز ناموفق: '+error.message);return}
     toast('رمز عبور تغییر کرد.');
+  });
+  byId('copySqlBtn').addEventListener('click',()=>{
+    const ta=byId('sqlArea');
+    ta.select();
+    try{navigator.clipboard.writeText(ta.value);toast('اسکریپت کپی شد — در SQL Editor سوپابیس اجرا کنید.')}catch(e){document.execCommand('copy');toast('اسکریپت کپی شد.')}
   });
   byId('saveHookBtn').addEventListener('click',async()=>{
     const inp=pane.querySelector('[data-k="settings.blockWebhook"]');
@@ -1449,6 +1608,7 @@ async function tabSEO(pane){
 }
 
 /* ---------- تب بررسی هوشمند: چک‌های خودکار + رفع خودکار با یک کلیک ---------- */
+const trunc=(s,n)=>String(s||'').length>n?String(s).slice(0,n-1)+'…':String(s||'');
 async function tabAudit(pane){
   pane.innerHTML=`<h2>بررسی هوشمند سایت</h2><p class="sub">روی صفحهٔ زندهٔ سایت چک‌های خودکار اجرا می‌کند؛ برای هر مورد قابل‌رفع، دکمهٔ «رفع خودکار» می‌سازد.</p>
   <div class="actions"><button class="btn primary sm" id="runAudit">اجرای بررسی کامل</button></div>
@@ -1495,6 +1655,41 @@ async function tabAudit(pane){
         if((content.blog||[]).length<3)add('med','مقالات بلاگ کمتر از ۳ عدد است (رفع آن نیازمند محتوای واقعی است).');
         const shortPosts=content.blog.filter(b=>(b.body||[]).length&&b.body.length<3);
         if(shortPosts.length)add('low','مقالات کوتاه (کمتر از ۳ پاراگراف): '+shortPosts.map(b=>b.title).join('، '));
+        /* چک‌های قابل‌رفع بیشتر */
+        const noPrice=content.products.filter(p=>!(p.price||'').trim());
+        if(noPrice.length)add('med','محصولات بدون قیمت: '+noPrice.map(p=>p.name).join('، '),async()=>{
+          noPrice.forEach(p=>{p.price='استعلام قیمت'});
+          await saveContent('قیمت '+faNum(noPrice.length)+' محصول با «استعلام قیمت» پر شد — از تب محصولات قابل ویرایش است.');
+        });
+        const noCat=content.products.filter(p=>!(p.cat||'').trim());
+        if(noCat.length)add('med','محصولات بدون دسته‌بندی: '+noCat.map(p=>p.name).join('، '),async()=>{
+          noCat.forEach(p=>{p.cat='عمومی';if(!content.categories.includes('عمومی'))content.categories.push('عمومی')});
+          await saveContent('دستهٔ «عمومی» به '+faNum(noCat.length)+' محصول داده شد.');
+        });
+        const noIcon=content.products.filter(p=>!p.iconImg&&!p.icon);
+        if(noIcon.length)add('med','محصولات بدون آیکون: '+noIcon.map(p=>p.name).join('، '),async()=>{
+          noIcon.forEach(p=>{p.icon='cpu'});
+          await saveContent('آیکون پیش‌فرض برای '+faNum(noIcon.length)+' محصول گذاشته شد — از تب محصولات عوضش کنید.');
+        });
+        const noTags=content.products.filter(p=>!(p.tags||[]).length);
+        if(noTags.length)add('low','محصولات بدون برچسب: '+noTags.map(p=>p.name).join('، '),async()=>{
+          noTags.forEach(p=>{p.tags=['جدید'];if(!content.tags.includes('جدید'))content.tags.push('جدید')});
+          await saveContent('برچسب «جدید» به '+faNum(noTags.length)+' محصول داده شد.');
+        });
+        const noBIcon=content.blog.filter(b=>!b.icon);
+        if(noBIcon.length)add('low','مقالات بدون آیکون: '+noBIcon.map(b=>b.title).join('، '),async()=>{
+          noBIcon.forEach(b=>{b.icon='feather'});
+          await saveContent('آیکون برای '+faNum(noBIcon.length)+' مقاله گذاشته شد.');
+        });
+        if(!(content.contact.hours||'').trim())add('low','ساعات کاری خالی است.',async()=>{
+          content.contact.hours='شنبه تا پنجشنبه، ۹ صبح تا ۶ عصر';
+          await saveContent('ساعات کاری با متن پیش‌فرض پر شد (در تب محتوای سایت ویرایش کنید).');
+        },'پرکردن با متن پیش‌فرض');
+        if(!(content.seo||{}).description)add('high','متای Description از پنل تنظیم نشده است.',async()=>{
+          content.seo=content.seo||{};
+          content.seo.description=trunc(content.hero&&content.hero.lead?content.hero.lead:'آدوان — مجموعهٔ محصولات نرم‌افزاری، سرویس‌های ابری و راه‌حل‌های هوش مصنوعی برای رشد کسب‌وکار شما.',155);
+          await saveContent('توضیحات متا ساخته و ذخیره شد — از تب سئو قابل ویرایش است.');
+        },'ساخت خودکار متا');
       }
       try{const p=await fetch('/api/pow/challenge');add('info','کپچای امن (PoW): '+(p.ok?'فعال ✓':'پاسخ نمی‌دهد ✗'))}catch(e){add('med','کپچای امن (PoW) در دسترس نیست')}
       try{const t=await fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"path":"/audit-ping"}'});add('info','ثبت آمار بازدید: '+(t.ok?'فعال ✓':'پاسخ نمی‌دهد ✗'))}catch(e){add('med','ثبت آمار بازدید در دسترس نیست')}
@@ -1570,17 +1765,40 @@ async function start(){
   try{const r=await sb.auth.getSession();session=r.data.session}catch(e){session=null}
   if(!session){gate('وارد نشده‌اید','برای دسترسی به پنل مدیریت، ابتدا از صفحهٔ اصلی سایت با حساب مدیر وارد شوید و بعد این صفحه را باز کنید.','رفتن به سایت');return}
   let prof,perr;
-  try{const r=await sb.from('profiles').select('role,full_name,email').eq('id',session.user.id).maybeSingle();prof=r.data;perr=r.error}catch(e){perr=e}
+  try{const r=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();prof=r.data;perr=r.error}catch(e){perr=e}
   if(perr||!prof){
     gate('پنل هنوز فعال نیست',`جدول پروفایل‌ها پیدا نشد یا دسترسی خواندن ندارد. فایل <code>supabase_setup.sql</code> را در SQL Editor اجرا کنید و صفحه را بروزرسانی کنید.`,null);
     return;
   }
-  if(prof.role!=='admin'){gate('دسترسی ندارید','این حساب نقش «مدیر» ندارد. با حساب مدیر وارد شوید.','رفتن به سایت');return}
-  ME={id:session.user.id,email:prof.email||session.user.email,name:prof.full_name||''};
-  const who=byId('meWho');if(who)who.textContent=ME.email+' — مدیر';
+  if(prof.role!=='admin'&&prof.role!=='manager'){gate('دسترسی ندارید','این حساب نقش «مدیر» یا «مدیر اجرایی» ندارد. با حساب مدیر وارد شوید.','رفتن به سایت');return}
+  ME={id:session.user.id,email:prof.email||session.user.email,name:prof.full_name||'',role:prof.role,
+      perms:Array.isArray(prof.perms)?prof.perms:[]};
+  const who=byId('meWho');if(who)who.textContent=ME.email+' — '+(ME.role==='admin'?'مدیر کل':'مدیر اجرایی');
+  /* tab اولِ مجاز */
+  if(!canI(tab))tab=(TABS.find(([id])=>canI(id))||['content'])[0];
+  startSessionHeartbeat();
   await loadContent();
   await refreshUnread();
   draw();
+}
+/* نشست تک‌فعال در پنل هم کنترل می‌شود (موبایل/دسکتاپ جدا) */
+function startSessionHeartbeat(){
+  clearInterval(window.__hbTimer);
+  window.__hbTimer=setInterval(async()=>{
+    if(!sb)return;
+    try{
+      const s=(await sb.auth.getSession()).data.session;
+      if(!s){clearInterval(window.__hbTimer);return}
+      const r=await fetch('/api/session/heartbeat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.access_token},body:'{}'});
+      const out=await r.json().catch(()=>({}));
+      if(out.ok&&out.superseded){
+        clearInterval(window.__hbTimer);
+        alert('نشست شما در دستگاه دیگری از همین نوع فعال شد؛ این نشست پایان یافت.');
+        await sb.auth.signOut();
+        location.reload();
+      }
+    }catch(e){}
+  },60000);
 }
 start();
 </script>
