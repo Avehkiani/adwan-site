@@ -54,7 +54,6 @@
   --ease-soft:cubic-bezier(.22,1,.36,1);
   --ease-spring:cubic-bezier(.34,1.45,.5,1);
   --hdr:68px;
-  --c1:#0a84ff;--c2:#5e5ce6;   /* رنگ‌های نمونه کارت‌ها (بازنویسی در JS) */
 }
 html[data-fs="s"]{font-size:14px}
 html[data-fs="m"]{font-size:16px}
@@ -214,16 +213,10 @@ section{padding-block:clamp(4rem,9vw,7rem);position:relative}
 .hero-hello.on{display:inline-flex}
 .hero-hello svg{width:18px;height:18px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center}
-.hero-trust{display:flex;align-items:center;gap:1rem;margin-top:2.4rem;flex-wrap:wrap}
-.t-avatars{display:flex}
-.t-avatars span{width:34px;height:34px;border-radius:50%;border:2px solid var(--bg);display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#fff;margin-inline-start:-9px}
-.t-avatars span:first-child{margin-inline-start:0}
-.t-avatars span:nth-child(1){background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
-.t-avatars span:nth-child(2){background:linear-gradient(135deg,#bf5af2,#ff375f)}
-.t-avatars span:nth-child(3){background:linear-gradient(135deg,#30d158,#64d2ff)}
+.hero-trust{display:flex;align-items:center;gap:.7rem;margin-top:2.2rem;flex-wrap:wrap}
 .trust-text{font-size:.85rem;color:var(--muted);font-weight:600}
 .trust-text b{color:var(--text)}
-.trust-stars{display:inline-flex;gap:2px;color:#ffb400}
+.trust-stars{display:inline-flex;gap:2px;color:var(--accent)}
 .trust-stars svg{width:14px;height:14px}
 /* صحنهٔ سه‌بعدی */
 .scene-wrap{position:relative;display:grid;place-items:center;min-height:min(420px,58vw)}
@@ -246,7 +239,6 @@ html:not([data-theme]) .scene{--hz:165px}
 .float-chip{position:absolute;display:inline-flex;align-items:center;gap:.55rem;padding:.6rem 1.05rem;border-radius:16px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border);box-shadow:var(--shadow);font-size:.8rem;font-weight:800;z-index:2;animation:floaty 5.5s ease-in-out infinite}
 .float-chip svg{width:17px;height:17px;color:var(--accent)}
 .fc-1{top:6%;inset-inline-start:-4%;animation-delay:.2s}
-.fc-2{bottom:16%;inset-inline-start:-7%;animation-delay:1.4s;animation-duration:6.5s}
 .fc-3{top:22%;inset-inline-end:-6%;animation-delay:.8s;animation-duration:7.2s}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .scroll-hint{position:absolute;bottom:1.6rem;inset-inline-start:50%;transform:translateX(50%);display:grid;justify-items:center;gap:.3rem;color:var(--muted);font-size:.72rem;font-weight:700;z-index:1}
@@ -258,7 +250,7 @@ html:not([data-theme]) .scene{--hz:165px}
   .hero-lead{margin-inline:auto}
   .hero-cta,.hero-trust{justify-content:center}
   .scene-wrap{min-height:min(360px,80vw)}
-  .fc-1{inset-inline-start:2%}.fc-2{inset-inline-start:0}.fc-3{inset-inline-end:2%}
+  .fc-1{inset-inline-start:2%}.fc-3{inset-inline-end:2%}
   .scroll-hint{display:none}
 }
 @media (max-height:840px) and (min-width:921px){
@@ -283,13 +275,13 @@ html:not([data-theme]) .scene{--hz:165px}
 .pcard:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--border));box-shadow:var(--shadow)}
 .pcard .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--accent) 10%,transparent),transparent 55%);opacity:0;transition:opacity .3s}
 .pcard:hover .glare{opacity:1}
-.ptile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pc1,#0a84ff),var(--pc2,#5e5ce6));color:#fff;box-shadow:0 10px 22px -10px var(--pc1,#0a84ff);transform:translateZ(26px);transition:transform var(--tr)}
+.ptile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent-text);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);transform:translateZ(26px);transition:transform var(--tr)}
 .pcard:hover .ptile{transform:translateZ(38px) scale(1.04)}
 .ptile svg{width:26px;height:26px}
-.pbadge{position:absolute;top:1.4rem;inset-inline-end:1.4rem;font-size:.68rem;font-weight:800;padding:.28rem .7rem;border-radius:99px;background:var(--grad);color:#fff;box-shadow:0 6px 14px -6px var(--accent)}
+.pbadge{position:absolute;top:1.4rem;inset-inline-end:1.4rem;font-size:.7rem;font-weight:800;padding:.3rem .78rem;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-text);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 .pcard h3{font-size:1.18rem;font-weight:800;transform:translateZ(14px)}
 .ptag{color:var(--accent-text);font-size:.85rem;font-weight:700;transform:translateZ(10px)}
-.pdesc{color:var(--muted);font-size:.9rem;line-height:1.9;flex:1}
+.pdesc{color:var(--muted);font-size:.9rem;line-height:1.9;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pfeat{display:grid;gap:.4rem;margin-block:.4rem .6rem}
 .pfeat li{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--muted);font-weight:600}
 .pfeat li svg{width:14px;height:14px;color:var(--accent)}
@@ -326,29 +318,32 @@ html:not([data-theme]) .scene{--hz:165px}
 .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(2rem,5vw,4rem);align-items:center;margin-bottom:3.2rem}
 .about-copy p{color:var(--muted);margin-bottom:1rem;font-size:.98rem}
 .about-copy p:first-of-type{font-size:1.06rem;color:var(--text);font-weight:500}
-.about-art{position:relative;display:grid;place-items:center;min-height:300px}
-.about-art .aa-card{position:absolute;width:min(78%,340px);border-radius:22px;padding:1.4rem 1.6rem;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border);box-shadow:var(--shadow)}
-.aa-1{transform:translateY(-34px) rotate(3deg);z-index:1}
-.aa-2{transform:translateY(30px) rotate(-2.5deg);z-index:2}
+.about-art{position:relative;display:grid;place-items:center}
+.about-art .aa-card{width:min(100%,400px);border-radius:var(--radius-lg);padding:1.6rem 1.7rem;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .aa-card .aa-row{display:flex;align-items:center;gap:.7rem;font-size:.88rem;font-weight:700;margin-bottom:.7rem}
 .aa-row svg{width:18px;height:18px;color:var(--accent)}
+.aa-row.aa-sep{margin-top:1.2rem}
 .aa-bar{height:7px;border-radius:99px;background:var(--soft-2);overflow:hidden}
 .aa-bar i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width 1.2s var(--tr-slow)}
-.aa-badge{position:absolute;top:6%;inset-inline-end:8%;z-index:3;padding:.55rem 1.05rem;border-radius:99px;background:var(--grad);color:#fff;font-size:.8rem;font-weight:800;box-shadow:0 10px 22px -8px var(--accent);animation:floaty 6s ease-in-out infinite}
+.aa-note{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--border);display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700;color:var(--muted)}
+.aa-note .aa-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 .values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-bottom:3rem}
 .vcard{padding:1.6rem;text-align:start;transition:all var(--tr)}
 .vcard:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
 .vcard .ptile{width:50px;height:50px;margin-bottom:1rem}
 .vcard h3{font-size:1.05rem;font-weight:800;margin-bottom:.45rem}
 .vcard p{color:var(--muted);font-size:.88rem}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
-.stat{text-align:center;padding:1.6rem .8rem;border-radius:var(--radius-lg);background:var(--card);border:1px solid var(--border)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+.stat{text-align:center;padding:1.5rem .8rem}
+.stat+.stat{border-inline-start:1px solid var(--border)}
 .stat b{display:block;font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.3}
 .stat span{font-size:.82rem;color:var(--muted);font-weight:700}
 @media (max-width:920px){
   .about-grid{grid-template-columns:1fr}
   .values-grid{grid-template-columns:1fr}
   .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){border-inline-start:none;border-top:1px solid var(--border)}
+  .stat:nth-child(4){border-top:1px solid var(--border)}
 }
 @media (max-width:520px){.adv-opts{grid-template-columns:1fr}}
 /* ============ بلاگ ============ */
@@ -356,10 +351,9 @@ html:not([data-theme]) .scene{--hz:165px}
 .blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
 .bcard{overflow:hidden;transition:all var(--tr);cursor:pointer}
 .bcard:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
-.bmedia{height:150px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--bc1,#0a84ff) 88%,#000),var(--bc2,#5e5ce6))}
-.bmedia svg{width:44px;height:44px;color:#fff;opacity:.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
-.bmedia::after{content:"";position:absolute;inset:0;background:radial-gradient(120px circle at 80% 15%,rgba(255,255,255,.28),transparent 60%)}
-.bcat{position:absolute;top:.9rem;inset-inline-start:.9rem;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;font-weight:800;padding:.3rem .75rem;border-radius:99px}
+.bmedia{height:132px;position:relative;display:grid;place-items:center;background:radial-gradient(150px circle at 84% 16%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),color-mix(in srgb,var(--accent) 6%,var(--card));border-bottom:1px solid var(--border)}
+.bmedia svg{width:42px;height:42px;color:var(--accent-text);opacity:.8}
+.bcat{position:absolute;top:.9rem;inset-inline-start:.9rem;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--border);color:var(--muted);font-size:.7rem;font-weight:800;padding:.3rem .75rem;border-radius:99px;backdrop-filter:blur(5px)}
 .bbody{padding:1.3rem 1.5rem 1.5rem}
 .bbody h3{font-size:1.06rem;font-weight:800;line-height:1.7;margin-bottom:.5rem;transition:color var(--tr)}
 .bcard:hover .bbody h3{color:var(--accent-text)}
@@ -407,6 +401,13 @@ html:not([data-theme]) .scene{--hz:165px}
 .field.err input,.field.err textarea{border-color:#e11d48;box-shadow:0 0 0 4px rgba(225,29,72,.12)}
 .field .fe{display:none;color:#e11d48;font-size:.76rem;font-weight:700;margin-top:.35rem}
 .field.err .fe{display:block}
+.field:has(.fm.show) .fe{display:none}
+.field .fm{display:none;align-items:center;gap:.35rem;margin-top:.35rem;font-size:.76rem;font-weight:700}
+.field .fm.show{display:flex}
+.field .fm.good{color:#16a34a}
+.field .fm.bad{color:#e11d48}
+.field .fm svg{width:13px;height:13px;flex:none}
+.field.ok input{border-color:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.1)}
 .pw-meter{display:flex;gap:.35rem;align-items:center;margin-top:.45rem}
 .pw-meter i{height:4px;flex:1;border-radius:3px;background:var(--border-2);transition:background .2s}
 .pw-meter i.on-1{background:#f59e0b}.pw-meter i.on-2{background:#0ea5e9}.pw-meter i.on-3{background:#16a34a}
@@ -625,8 +626,8 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
         <button class="btn btn-ghost" id="ctaB" data-mag><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.7a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.7a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/><path d="M19 3v4M17 5h4"/></svg>گفتگو با دستیار هوشمند</button>
       </div>
       <div class="hero-trust">
-        <div class="t-avatars" aria-hidden="true"><span>م</span><span>س</span><span>ن</span></div>
-        <p class="trust-text">مورد اعتماد <b>۱٬۲۰۰+ کسب‌وکار</b><span class="trust-stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span><br><span style="font-size:.78rem">میانگین رضایت ۴٫۹ از ۵</span></p>
+        <span class="trust-stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span>
+        <p class="trust-text">مورد اعتماد <b>۱٬۲۰۰+ کسب‌وکار</b> · میانگین رضایت <b>۴٫۹ از ۵</b></p>
       </div>
     </div>
     <div class="scene-wrap" aria-hidden="true">
@@ -642,7 +643,6 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
       </div>
       <div class="cube-shadow" aria-hidden="true"></div>
       <span class="float-chip fc-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>پشتیبانی ۲۴/۷</span>
-      <span class="float-chip fc-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5.8a1 1 0 0 0-.68-.95C17.6 4.1 14.9 3 12 3s-5.6 1.1-7.32 1.85A1 1 0 0 0 4 5.8V12c0 6.4 8 10 8 10Z"/></svg>امنیت سازمانی</span>
       <span class="float-chip fc-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>استقرار ابری</span>
     </div>
   </div>
@@ -685,15 +685,13 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
     <div class="about-grid">
       <div class="about-copy reveal" id="aboutParas"></div>
       <div class="about-art reveal" aria-hidden="true">
-        <div class="aa-card aa-1">
+        <div class="aa-card">
           <div class="aa-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.7a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.7a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>پاسخ‌گویی خودکار هوش مصنوعی</div>
           <div class="aa-bar"><i data-w="86%"></i></div>
-        </div>
-        <div class="aa-card aa-2">
-          <div class="aa-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>آپ‌تایم سرویس‌های ابری</div>
+          <div class="aa-row aa-sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>آپ‌تایم سرویس‌های ابری</div>
           <div class="aa-bar"><i data-w="99%"></i></div>
+          <div class="aa-note"><span class="aa-dot" aria-hidden="true"></span>از سال ۱۳۹۷ در کنار کسب‌وکارها</div>
         </div>
-        <span class="aa-badge">از سال ۱۳۹۷ در کنار شما</span>
       </div>
     </div>
     <div class="values-grid" id="valuesRow" data-stagger></div>
@@ -848,11 +846,10 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
       <div class="field"><label for="rgName">نام و نام خانوادگی</label><input id="rgName" type="text" autocomplete="name"><span class="fe">نام خود را وارد کنید.</span></div>
       <div class="field"><label for="rgUser">ایمیل</label><input id="rgUser" type="email" autocomplete="email" dir="ltr" style="text-align:left" placeholder="you@example.com"><span class="fe">یک ایمیل معتبر وارد کنید؛ لینک تأیید به همین آدرس ارسال می‌شود.</span></div>
       <div class="field"><label for="rgPass">رمز عبور</label><input id="rgPass" type="password" autocomplete="new-password"><span class="fe">رمز عبور باید حداقل ۸ نویسه و ترکیبی از حرف و رقم باشد.</span><div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i><b id="pwLabel"></b></div></div>
-      <div class="field"><label for="rgPass2">تکرار رمز عبور</label><input id="rgPass2" type="password" autocomplete="new-password"><span class="fe">رمزها یکسان نیستند.</span></div>
+      <div class="field"><label for="rgPass2">تکرار رمز عبور</label><input id="rgPass2" type="password" autocomplete="new-password"><span class="fe">رمزها یکسان نیستند.</span><span class="fm" id="rgPass2Note" aria-live="polite"></span></div>
       <div id="cfTsRegister" style="margin-bottom:1rem"></div>
       <button type="submit" class="btn btn-primary" style="width:100%">ایجاد حساب</button>
-      <div class="auth-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>یک حساب برای همهٔ دنیای ادوان کافیه؛ همین ثبت‌نام در بقیهٔ محصولات هم کار میکنه.</span></div>
-      <div class="auth-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>یک حساب برای همهٔ محصولات آدوان؛ تأیید ایمیل الزامی است و رمز عبور فقط در سرویس احراز هویت نگهداری می‌شود.</span></div>
+      <div class="auth-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>یک حساب برای همهٔ محصولات آدوان کافی است؛ پس از تأیید ایمیل، همین حساب در همهٔ سرویس‌ها فعال می‌شود و رمز عبور فقط در سرویس احراز هویت نگهداری می‌شود.</span></div>
     </form>
   </div>
 </div>
@@ -957,7 +954,6 @@ const ICONS={
   compass:'<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'
 };
 const I=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||ICONS.info}</svg>`;
-const TINTS=[['#0a84ff','#5e5ce6'],['#bf5af2','#ff375f'],['#ff9f0a','#ff6482'],['#30d158','#64d2ff'],['#64d2ff','#0a84ff'],['#ff453a','#ff9f0a'],['#5e5ce6','#bf5af2'],['#64d2ff','#30d158']];
 
 /* ---------- محتوای پیش‌فرض سایت (قابل ویرایش از پنل مدیریت) ---------- */
 const DEFAULT_CONTENT = /*__CONTENT_START__*/{
@@ -1084,11 +1080,10 @@ mqDark.addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()});
 
 /* ---------- رندر محصولات ---------- */
 let prodFilter='همه',prodQuery='';
-function productCardHtml(p,idx){
-  const tint=TINTS[idx%TINTS.length];
-  return `<article class="card pcard tilt" style="--pc1:${tint[0]};--pc2:${tint[1]}" data-id="${esc(p.id)}">
+function productCardHtml(p,showBadge){
+  return `<article class="card pcard tilt" data-id="${esc(p.id)}">
     <div class="glare" aria-hidden="true"></div>
-    ${p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}
+    ${showBadge&&p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}
     <div class="ptile">${I(p.icon||'cpu',26)}</div>
     <h3>${esc(p.name)}</h3>
     <p class="ptag">${esc(p.tagline||'')}</p>
@@ -1102,7 +1097,8 @@ function renderProducts(){
   const q=norm(prodQuery);
   let list=content.products.filter(p=>prodFilter==='همه'||p.cat===prodFilter);
   if(q)list=list.filter(p=>norm([p.name,p.tagline,p.desc,(p.features||[]).join(' ')].join(' ')).includes(q));
-  grid.innerHTML=list.length?list.map((p,i)=>productCardHtml(p,i)).join(''):
+  const badgeId=(list.find(p=>p.badge)||{}).id;
+  grid.innerHTML=list.length?list.map(p=>productCardHtml(p,p.id===badgeId)).join(''):
     `<div class="empty-state">${I('search',44)}<b>موردی یافت نشد</b>عبارت دیگری جستجو کنید یا فیلتر را بردارید.</div>`;
   attachTilt(grid);
 }
@@ -1113,10 +1109,9 @@ function renderFilters(){
 }
 function openProduct(id){
   const p=content.products.find(x=>x.id===id);if(!p)return;
-  const idx=content.products.indexOf(p)%TINTS.length,tint=TINTS[(idx+TINTS.length)%TINTS.length];
   byId('pmBody').innerHTML=`
     <div class="sheet-head"><h3 id="pmTitle">${esc(p.name)}</h3><button class="sheet-close" data-close aria-label="بستن">${I('x')}</button></div>
-    <div class="pm-head"><div class="ptile" style="--pc1:${tint[0]};--pc2:${tint[1]}">${I(p.icon||'cpu',29)}</div><div><h3>${esc(p.name)}</h3><p class="ptag">${esc(p.tagline||'')}</p></div></div>
+    <div class="pm-head"><div class="ptile">${I(p.icon||'cpu',29)}</div><div><h3>${esc(p.name)}</h3><p class="ptag">${esc(p.tagline||'')}</p></div></div>
     <p class="pm-desc">${esc(p.desc||'')}</p>
     <ul class="pm-feats">${(p.features||[]).map(f=>`<li>${I('check',15)}<span>${esc(f)}</span></li>`).join('')}</ul>
     <div class="pm-foot"><span class="pm-price">${esc(p.price||'')}</span><button class="btn btn-primary" data-demo="${esc(p.id)}">درخواست دمو ${I('rocket',17)}</button></div>`;
@@ -1127,14 +1122,14 @@ function openProduct(id){
 function renderAbout(){
   const a=content.about||{};
   byId('aboutParas').innerHTML=(a.paras||[]).map(t=>`<p>${esc(t)}</p>`).join('');
-  byId('valuesRow').innerHTML=(a.values||[]).map((v,i)=>{const t=TINTS[i%TINTS.length];return `<div class="card vcard"><div class="ptile" style="--pc1:${t[0]};--pc2:${t[1]}">${I(v.icon||'zap',24)}</div><h3>${esc(v.title||'')}</h3><p>${esc(v.text||'')}</p></div>`}).join('');
+  byId('valuesRow').innerHTML=(a.values||[]).map(v=>`<div class="card vcard"><div class="ptile">${I(v.icon||'zap',24)}</div><h3>${esc(v.title||'')}</h3><p>${esc(v.text||'')}</p></div>`).join('');
   byId('statsRow').innerHTML=(a.stats||[]).map(s=>`<div class="stat"><b><span class="cnt" data-count="${Number(s.n)||0}">۰</span>${esc(s.s||'')}</b><span>${esc(s.l||'')}</span></div>`).join('');
 }
 function renderBlog(){
-  byId('blogGrid').innerHTML=(content.blog||[]).map((b,i)=>{const t=TINTS[(i+2)%TINTS.length];return `<article class="card bcard" data-post="${esc(b.id)}" style="--bc1:${t[0]};--bc2:${t[1]}" tabindex="0" role="button" aria-label="مطالعهٔ مقاله: ${esc(b.title)}">
+  byId('blogGrid').innerHTML=(content.blog||[]).map(b=>`<article class="card bcard" data-post="${esc(b.id)}" tabindex="0" role="button" aria-label="مطالعهٔ مقاله: ${esc(b.title)}">
     <div class="bmedia"><span class="bcat">${esc(b.cat||'')}</span>${I(b.icon||'file',44)}</div>
     <div class="bbody"><h3>${esc(b.title)}</h3><p>${esc(b.excerpt||'')}</p>
-    <div class="bmeta"><span>${I('clock',14)}${esc(b.mins||'')}</span><span>${I('globe',14)}${esc(b.date||'')}</span></div></div></article>`}).join('');
+    <div class="bmeta"><span>${I('clock',14)}${esc(b.mins||'')}</span><span>${I('globe',14)}${esc(b.date||'')}</span></div></div></article>`).join('');
 }
 function openPost(id){
   const b=(content.blog||[]).find(x=>x.id===id);if(!b)return;
@@ -1159,13 +1154,13 @@ function renderContact(){
   const c=content.contact||{};
   byId('contactInfo').innerHTML=`
     <div class="card cinfo-card" data-copy="${esc(c.phone||'')}" tabindex="0" role="button" aria-label="کپی شماره تلفن">
-      <div class="ptile" style="--pc1:#0a84ff;--pc2:#5e5ce6">${I('phone',21)}</div><div><b>تلفن پاسخ‌گویی</b><span class="fa-dir">${esc(c.phone||'')}</span></div></div>
+      <div class="ptile">${I('phone',21)}</div><div><b>تلفن پاسخ‌گویی</b><span class="fa-dir">${esc(c.phone||'')}</span></div></div>
     <div class="card cinfo-card" data-copy="${esc(c.email||'')}" tabindex="0" role="button" aria-label="کپی ایمیل">
-      <div class="ptile" style="--pc1:#bf5af2;--pc2:#ff375f">${I('mail',21)}</div><div><b>ایمیل</b><span>${esc(c.email||'')}</span></div></div>
+      <div class="ptile">${I('mail',21)}</div><div><b>ایمیل</b><span>${esc(c.email||'')}</span></div></div>
     <div class="card cinfo-card" data-copy="${esc(c.address||'')}" tabindex="0" role="button" aria-label="کپی آدرس">
-      <div class="ptile" style="--pc1:#30d158;--pc2:#64d2ff">${I('pin',21)}</div><div><b>آدرس دفتر مرکزی</b><span class="fa-dir">${esc(c.address||'')}</span></div></div>
+      <div class="ptile">${I('pin',21)}</div><div><b>آدرس دفتر مرکزی</b><span class="fa-dir">${esc(c.address||'')}</span></div></div>
     <div class="card cinfo-card">
-      <div class="ptile" style="--pc1:#ff9f0a;--pc2:#ff6482">${I('clock',21)}</div><div><b>ساعات کاری</b><span class="fa-dir">${esc(c.hours||'')}</span></div></div>`;
+      <div class="ptile">${I('clock',21)}</div><div><b>ساعات کاری</b><span class="fa-dir">${esc(c.hours||'')}</span></div></div>`;
 }
 function renderFooter(){
   byId('footerProdLinks').innerHTML=content.products.slice(0,5).map(p=>`<li><button data-prod-open="${esc(p.id)}">${esc(p.name)}</button></li>`).join('');
@@ -1583,7 +1578,19 @@ function fieldCheck(id,fn){
 function initAuthForms(){
   byId('tabLogin').addEventListener('click',()=>setTab(true));
   byId('tabRegister').addEventListener('click',()=>setTab(false));
-  byId('rgPass').addEventListener('input',updatePwMeter);
+  const passNote=byId('rgPass2Note');
+  /* یکسان‌سنجی زندهٔ رمز عبور: هنگام تایپ، تطبیق دو رمز را نشان می‌دهد */
+  const syncPassMatch=()=>{
+    const p=byId('rgPass').value,p2=byId('rgPass2').value,w=byId('rgPass2').closest('.field');
+    if(!p2){w.classList.remove('ok','err');passNote.className='fm';passNote.textContent='';return}
+    const same=p2===p&&p.length>0;
+    if(same)w.classList.remove('err');
+    w.classList.toggle('ok',same);
+    passNote.className='fm show '+(same?'good':'bad');
+    passNote.innerHTML=same?I('check',13)+'<span>رمزها هم‌خوان‌اند</span>':I('x',13)+'<span>رمزها یکسان نیستند</span>';
+  };
+  byId('rgPass').addEventListener('input',()=>{updatePwMeter();syncPassMatch()});
+  byId('rgPass2').addEventListener('input',syncPassMatch);
   byId('loginForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const u=byId('liUser').value.trim(),p=byId('liPass').value;
@@ -1776,11 +1783,10 @@ function renderAdvisor(){
     advAns.forEach(a=>{Object.entries(SCORE).forEach(([pid,w])=>{scores[pid]=(scores[pid]||0)+(w[a]||0)})});
     const bestId=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
     const p=content.products.find(x=>x.id===bestId)||content.products[0];
-    const tint=TINTS[content.products.indexOf(p)%TINTS.length];
     const areaName=QUIZ[0].opts.find(o=>o[0]===advAns[0])?.[1]||'';
     const needName=QUIZ[1].opts.find(o=>o[0]===advAns[1])?.[1]||'';
     wrap.innerHTML=`<div class="adv-result">
-      <div class="ptile" style="--pc1:${tint[0]};--pc2:${tint[1]}">${I(p.icon||'cpu',32)}</div>
+      <div class="ptile">${I(p.icon||'cpu',32)}</div>
       <h3>پیشنهاد ما برای شما: ${esc(p.name)}</h3>
       <p class="ptag">${esc(p.tagline||'')}</p>
       <p class="adv-reason">با توجه به اینکه فعالیت شما در حوزهٔ <b>${esc(areaName)}</b> است و تمرکزتان روی <b>${esc(needName)}</b> قرار دارد، <b>${esc(p.name)}</b> بهترین تطابق با نیاز شماست؛ زیرا ${esc((p.desc||'').slice(0,120))}…</p>
