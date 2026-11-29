@@ -72,6 +72,7 @@ select.role{border:1px solid var(--border);background:var(--bg);color:var(--text
       <span>پنل مدیریت آدوان<small>ADWAN.IR</small></span>
     </div>
     <div class="hdr-btns">
+      <span id="meWho" class="muted" style="font-size:.78rem;margin-inline-end:.4rem" title="حساب واردشده به پنل"></span>
       <button class="btn" id="refreshBtn">بروزرسانی</button>
       <a class="btn" href="/">بازگشت به سایت</a>
       <button class="btn" id="themeBtn" aria-label="تغییر تم">◐</button>
@@ -140,8 +141,14 @@ function collectForm(root,base){
 /* ---------- ذخیره در Supabase ---------- */
 async function saveContent(msg){
   if(!content)return false;
-  const {error}=await sb.from('site_content').upsert({id:'main',data:content,updated_at:new Date().toISOString(),updated_by:ME?ME.id:null},{onConflict:'id'});
-  if(error){toast('ذخیره ناموفق بود: '+error.message);return false}
+  /* select('id'): اگر RLS اجازهٔ نوشتن ندهد، PostgREST آپدیتِ صفر سطری را با HTTP 200 و بدون خطا برمی‌گرداند؛
+     بدون این بررسی پنل پیام «ذخیره شد» می‌دهد در حالی که هیچ چیزی در دیتابیس ننوشته شده است */
+  const {data,error}=await sb.from('site_content').upsert({id:'main',data:content,updated_at:new Date().toISOString(),updated_by:ME?ME.id:null},{onConflict:'id'}).select('id');
+  if(error){toast('ذخیره ناموفق بود: '+((error&&error.message)||error));return false}
+  if(!data||!data.length){
+    toast('ذخیره در دیتابیس ثبت نشد — نشست فعلی اجازهٔ نوشتن ندارد. از پنل «خروج» بزنید، در سایت با حسابِ دارای نقش «مدیر» وارد شوید و دوباره پنل را باز کنید. (تب «وضعیت» ← آزمون دسترسی نوشتن)');
+    return false;
+  }
   toast(msg||'ذخیره شد و در سایت اعمال شد.');
   return true;
 }
@@ -236,6 +243,34 @@ function tabContent(pane){
 }
 
 /* ---------- تب محصولات ---------- */
+/* فایل آیکون را می‌خواند، به‌طور خودکار به حداکثر ۱۲۸×۱۲۸ کوچک می‌کند و به DataURI تبدیل می‌کند تا داخل site_content ذخیره شود */
+function fileToIconDataUri(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){reject(new Error('فایلی انتخاب نشده است.'));return}
+    if(file.size>500*1024){reject(new Error('حجم فایل باید کمتر از ۵۰۰ کیلوبایت باشد.'));return}
+    const r=new FileReader();
+    r.onload=()=>{
+      if(file.type==='image/svg+xml'){
+        if(String(r.result).length>100*1024){reject(new Error('فایل SVG بعد از کدگذاری بزرگ‌تر از حد مجاز است؛ ساده‌تری انتخاب کنید.'));return}
+        resolve(String(r.result));return;
+      }
+      const img=new Image();
+      img.onload=()=>{
+        try{
+          const S=128,scale=Math.min(S/img.width,S/img.height,1);
+          const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+          const c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          resolve(c.toDataURL('image/png'));
+        }catch(e){reject(new Error('پردازش تصویر ناموفق بود.'))}
+      };
+      img.onerror=()=>reject(new Error('فایل تصویر معتبر نیست.'));
+      img.src=String(r.result);
+    };
+    r.onerror=()=>reject(new Error('خواندن فایل ناموفق بود.'));
+    r.readAsDataURL(file);
+  });
+}
 function tabProducts(pane){
   if(!content)return tabContent(pane);
   pane.innerHTML=`<h2>محصولات</h2><p class="sub">${faNum(content.products.length)} محصول — افزودن، ویرایش و حذف.</p>
@@ -248,19 +283,38 @@ function tabProducts(pane){
       <button class="iconbtn del" data-del="${i}">حذف</button></div>`).join('')||'<p class="muted">محصولی وجود ندارد.</p>';
   };
   const showForm=(p,idx)=>{
+    let iconImgVal=(p&&p.iconImg)||'';
+    const prevStyle='width:56px;height:56px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:var(--soft);padding:4px';
     byId('formWrap').innerHTML=`<div class="card"><h3>${idx===undefined?'محصول جدید':'ویرایش «'+esc(p.name)+'»'}</h3>
       <div class="f-row">${fld('نام',p.name,'p.name')}${fld('دسته‌بندی',p.cat,'p.cat')}</div>
-      <div class="f-row">${fld('آیکون (sparkles, cloud, chart, plug, shield, cpu)',p.icon,'p.icon')}${fld('برچسب',p.badge,'p.badge')}</div>
+      <div class="f-row">${fld('آیکون نامی (sparkles, cloud, chart, plug, shield, cpu)',p.icon,'p.icon')}${fld('برچسب',p.badge,'p.badge')}</div>
+      <div class="f-row"><div class="field"><label>آیکون تصویری محصول (PNG/JPG/WebP/SVG)</label><input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small class="muted" style="font-size:.75rem">اگر تصویر بدهید، سایت به‌جای آیکون نامی همین تصویر را با ابعاد خودکار برای این محصول نشان می‌دهد (خودکار تا ۱۲۸×۱۲۸ کوچک می‌شود).</small></div>
+        <div class="field"><label>پیش‌نمایش آیکون</label><div style="display:flex;align-items:center;gap:.6rem;min-height:56px"><img id="iconPrev" src="${esc(iconImgVal)}" alt="" style="${prevStyle}${iconImgVal?'':'display:none'}"><button type="button" class="btn sm" id="iconClear">حذف تصویر</button></div></div></div>
       ${fld('تگ‌لاین',p.tagline,'p.tagline')}
       ${fld('توضیحات',p.desc,'p.desc','textarea')}
       ${listFld('ویژگی‌ها',p.features,'p.features',4)}
       ${fld('قیمت',p.price,'p.price')}
       <div class="actions"><button class="btn primary sm" id="saveBtn">ذخیره</button><button class="btn sm" id="cancelBtn">انصراف</button></div></div>`;
     byId('cancelBtn').addEventListener('click',()=>{byId('formWrap').innerHTML=''});
+    byId('iconFile').addEventListener('change',async e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      try{
+        iconImgVal=await fileToIconDataUri(f);
+        const pv=byId('iconPrev');pv.src=iconImgVal;pv.style.display='';
+        toast('آیکون تصویری آماده شد؛ با «ذخیره» روی محصول اعمال می‌شود.');
+      }catch(err){toast((err&&err.message)||'خطا در پردازش تصویر.');e.target.value=''}
+    });
+    byId('iconClear').addEventListener('click',()=>{
+      iconImgVal='';
+      const pv=byId('iconPrev');pv.removeAttribute('src');pv.style.display='none';
+      byId('iconFile').value='';
+      toast('آیکون تصویری برداشته شد؛ در سایت از آیکون نامی استفاده می‌شود.');
+    });
     byId('saveBtn').addEventListener('click',async()=>{
       const obj=collectForm(byId('formWrap'),p||{});
       if(!obj.name||!obj.name.trim()){toast('نام محصول الزامی است.');return}
       obj.id=obj.id||uid();
+      obj.iconImg=iconImgVal;
       if(idx===undefined)content.products.push(obj);else content.products[idx]=obj;
       if(await saveContent('محصول ذخیره شد.'))draw();
     });
@@ -527,7 +581,10 @@ async function checkTurnstileKey(){
 async function tabStatus(pane){
   pane.innerHTML=`<h2>وضعیت</h2><p class="sub">بررسی خودکار پیکربندی؛ هر ردیف قرمز همان چیزی است که جا افتاده.</p>
   <div class="card"><div id="statusList"><p class="muted">در حال بررسی…</p></div>
-    <div class="actions"><button class="btn primary sm" id="recheckBtn">بررسی مجدد</button></div>
+    <div class="actions"><button class="btn primary sm" id="recheckBtn">بررسی مجدد</button>
+      <button class="btn sm" id="writeTestBtn">آزمون دسترسی نوشتن</button>
+      <span id="writeTestResult" class="muted" style="font-size:.82rem;margin-inline-start:.6rem"></span></div>
+    <p class="muted" style="font-size:.78rem;margin-top:.6rem">آزمون نوشتن، همین محتوای فعلی را دوباره در جدول می‌نویسد و مطمئن می‌شود نشست شما واقعاً اجازهٔ ذخیره دارد؛ اگر شکست بخورد یعنی تغییرات پنل در دیتابیس نمی‌نشیند.</p>
   </div>`;
   const run=async()=>{
     byId('statusList').innerHTML='<p class="muted">در حال بررسی…</p>';
@@ -543,6 +600,17 @@ async function tabStatus(pane){
       results.map(r=>`<div class="row"><div class="grow"><b>${esc(r.label)}</b><small>${esc(r.detail)}</small></div>${r.ok?'<span class="tag user">سالم</span>':'<span class="tag bad">مشکل</span>'}</div>`).join('');
   };
   byId('recheckBtn').addEventListener('click',run);
+  byId('writeTestBtn').addEventListener('click',async()=>{
+    const out=byId('writeTestResult');out.textContent='در حال آزمون…';
+    if(!content){out.textContent='✗ محتوا هنوز بارگذاری نشده است؛ چند لحظه بعد دوباره امتحان کنید.';return}
+    try{
+      const stamp=new Date().toISOString();
+      const {data,error}=await sb.from('site_content').upsert({id:'main',data:content||{},updated_at:stamp,updated_by:ME?ME.id:null},{onConflict:'id'}).select('updated_at');
+      if(error){out.textContent='✗ نوشتن ناموفق بود: '+String((error&&error.message)||error);return}
+      if(!data||!data.length){out.textContent='✗ نوشته ثبت نشد — سیاست دسترسیِ جدول، این حساب را مجوز نوشتن نمی‌داند (نقش این حساب «مدیر» نیست یا نشست منقضی شده است).';return}
+      out.textContent='✓ نوشتن سالم است — آخرین ذخیرهٔ تأییدشده: '+fdate(data[0].updated_at||stamp);
+    }catch(e){out.textContent='✗ خطا: '+String((e&&e.message)||e)}
+  });
   run();
 }
 
@@ -563,6 +631,7 @@ async function start(){
   }
   if(prof.role!=='admin'){gate('دسترسی ندارید','این حساب نقش «مدیر» ندارد. با حساب مدیر وارد شوید.','رفتن به سایت');return}
   ME={id:session.user.id,email:prof.email||session.user.email,name:prof.full_name||''};
+  const who=byId('meWho');if(who)who.textContent=ME.email+' — مدیر';
   await loadContent();
   await refreshUnread();
   draw();

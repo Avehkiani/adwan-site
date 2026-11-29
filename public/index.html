@@ -278,6 +278,8 @@ html:not([data-theme]) .scene{--hz:165px}
 .ptile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent-text);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);transform:translateZ(26px);transition:transform var(--tr)}
 .pcard:hover .ptile{transform:translateZ(38px) scale(1.04)}
 .ptile svg{width:26px;height:26px}
+/* آیکون تصویری محصول (از پنل مدیریت): ابعاد خودکار داخل کادر آیکون، متناسب با هر نسبت تصویر */
+.ptile .picon{max-width:64%;max-height:64%;width:auto;height:auto;object-fit:contain;border-radius:6px}
 .pbadge{position:absolute;top:1.4rem;inset-inline-end:1.4rem;font-size:.7rem;font-weight:800;padding:.3rem .78rem;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-text);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 .pcard h3{font-size:1.18rem;font-weight:800;transform:translateZ(14px)}
 .ptag{color:var(--accent-text);font-size:.85rem;font-weight:700;transform:translateZ(10px)}
@@ -1080,11 +1082,15 @@ mqDark.addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()});
 
 /* ---------- رندر محصولات ---------- */
 let prodFilter='همه',prodQuery='';
+/* آیکون هر محصول: اگر پنل مدیریت تصویر آیکون (iconImg) داده باشد همان تصویر نشان داده می‌شود، وگرنه آیکون نامی */
+const productIcon=(p,size=26)=>(p&&p.iconImg)
+  ?`<img class="picon" src="${esc(p.iconImg)}" alt="" width="${size}" height="${size}" loading="lazy">`
+  :I((p&&p.icon)||'cpu',size);
 function productCardHtml(p,showBadge){
   return `<article class="card pcard tilt" data-id="${esc(p.id)}">
     <div class="glare" aria-hidden="true"></div>
     ${showBadge&&p.badge?`<span class="pbadge">${esc(p.badge)}</span>`:''}
-    <div class="ptile">${I(p.icon||'cpu',26)}</div>
+    <div class="ptile">${productIcon(p)}</div>
     <h3>${esc(p.name)}</h3>
     <p class="ptag">${esc(p.tagline||'')}</p>
     <p class="pdesc">${esc(p.desc||'')}</p>
@@ -1111,7 +1117,7 @@ function openProduct(id){
   const p=content.products.find(x=>x.id===id);if(!p)return;
   byId('pmBody').innerHTML=`
     <div class="sheet-head"><h3 id="pmTitle">${esc(p.name)}</h3><button class="sheet-close" data-close aria-label="بستن">${I('x')}</button></div>
-    <div class="pm-head"><div class="ptile">${I(p.icon||'cpu',29)}</div><div><h3>${esc(p.name)}</h3><p class="ptag">${esc(p.tagline||'')}</p></div></div>
+    <div class="pm-head"><div class="ptile">${productIcon(p,29)}</div><div><h3>${esc(p.name)}</h3><p class="ptag">${esc(p.tagline||'')}</p></div></div>
     <p class="pm-desc">${esc(p.desc||'')}</p>
     <ul class="pm-feats">${(p.features||[]).map(f=>`<li>${I('check',15)}<span>${esc(f)}</span></li>`).join('')}</ul>
     <div class="pm-foot"><span class="pm-price">${esc(p.price||'')}</span><button class="btn btn-primary" data-demo="${esc(p.id)}">درخواست دمو ${I('rocket',17)}</button></div>`;
@@ -1786,7 +1792,7 @@ function renderAdvisor(){
     const areaName=QUIZ[0].opts.find(o=>o[0]===advAns[0])?.[1]||'';
     const needName=QUIZ[1].opts.find(o=>o[0]===advAns[1])?.[1]||'';
     wrap.innerHTML=`<div class="adv-result">
-      <div class="ptile">${I(p.icon||'cpu',32)}</div>
+      <div class="ptile">${productIcon(p,32)}</div>
       <h3>پیشنهاد ما برای شما: ${esc(p.name)}</h3>
       <p class="ptag">${esc(p.tagline||'')}</p>
       <p class="adv-reason">با توجه به اینکه فعالیت شما در حوزهٔ <b>${esc(areaName)}</b> است و تمرکزتان روی <b>${esc(needName)}</b> قرار دارد، <b>${esc(p.name)}</b> بهترین تطابق با نیاز شماست؛ زیرا ${esc((p.desc||'').slice(0,120))}…</p>
