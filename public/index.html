@@ -151,6 +151,16 @@ nav#mainnav a.active::after{width:16px;inset-inline-start:calc(50% - 8px)}
 #themeBtn .sun,#themeBtn .moon{position:absolute;transition:transform .45s var(--tr-slow),opacity .3s}
 html[data-theme="light"] #themeBtn .moon{opacity:0;transform:rotate(-90deg) scale(.4)}
 html[data-theme="dark"] #themeBtn .sun{opacity:0;transform:rotate(90deg) scale(.4)}
+/* چیدمان فشردهٔ فرم‌های احراز هویت: دو فیلد در هر ردیف — بدون اسکرول */
+.auth-tabs+.f2,.f2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+@media (max-width:540px){.f2{grid-template-columns:1fr}}
+#authModal .sheet{max-height:92dvh;overflow:auto;padding:1.25rem 1.3rem}
+#authModal .field{margin-bottom:.65rem}
+#authModal .auth-tabs{margin-bottom:.8rem}
+#authModal .auth-note{margin-top:.7rem;padding:.55rem .75rem;font-size:.72rem}
+#authModal .pw-meter{margin-top:.3rem}
+#authModal .sheet .sheet-head{margin-bottom:.6rem}
+@media (min-width:541px){#authModal .auth-note{font-size:.74rem}#authModal .field .fe{font-size:.68rem}}
 .user-chip{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem .3rem .4rem;border-radius:99px;border:1px solid var(--border);background:var(--card);font-size:.85rem;font-weight:700;transition:all var(--tr)}
 .user-chip:hover{border-color:var(--accent);box-shadow:var(--shadow-sm)}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800}
@@ -252,8 +262,14 @@ section{padding-block:clamp(4rem,9vw,7rem);position:relative}
 .core-ring.r2{animation-delay:1.13s}
 .core-ring.r3{animation-delay:2.26s}
 @keyframes coreRing{0%{scale:.9;opacity:.85}100%{scale:2.5;opacity:0}}
-/* برچسب هسته: کپسول نیمه‌تیره + هاله — روی هر رنگ تمی خوانا می‌ماند */
-.core-label{position:relative;z-index:1;padding:.18em .75em;border-radius:999px;background:color-mix(in srgb,#081528 38%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;text-shadow:0 1px 6px rgba(4,14,36,.6),0 0 2px rgba(4,14,36,.5);letter-spacing:.02em}
+/* برچسب هسته: فقط هالهٔ سایهٔ نرم دور متن — بدون کپسول تیره، خوانا روی هر رنگ تم */
+.core-label{position:relative;z-index:1;color:#fff;padding:.06em .3em;text-shadow:0 1px 4px rgba(8,20,44,.5),0 0 9px rgba(8,20,44,.22);letter-spacing:.02em}
+/* افکت آفتاب‌پرسی هنگام تغییر تم */
+.theme-sweep{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden}
+.theme-sweep .burst{position:absolute;left:50%;top:6%;width:240vmax;height:240vmax;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,238,190,.30) 0%,rgba(255,238,190,.12) 20%,transparent 52%);animation:sweepBurst .8s ease-out forwards}
+.theme-sweep .rays{position:absolute;inset:-30%;background:conic-gradient(from 8deg,transparent 0deg,rgba(255,236,180,.14) 6deg,transparent 13deg,transparent 34deg,rgba(255,236,180,.10) 40deg,transparent 47deg,transparent 92deg,rgba(255,236,180,.12) 98deg,transparent 105deg,transparent 152deg,rgba(255,236,180,.09) 158deg,transparent 165deg,transparent 236deg,rgba(255,236,180,.11) 242deg,transparent 249deg,transparent 300deg,rgba(255,236,180,.13) 306deg,transparent 313deg);animation:sweepRays .9s ease-out forwards;opacity:.9}
+@keyframes sweepBurst{from{opacity:.9;scale:.18}55%{opacity:.5}to{opacity:0;scale:1}}
+@keyframes sweepRays{from{transform:rotate(-24deg);opacity:.85}to{transform:rotate(28deg);opacity:0}}
 .orbit{position:absolute;border:1px dashed color-mix(in srgb,var(--border-2) 70%,transparent);border-radius:50%;animation:orbitSpin linear infinite;will-change:rotate;pointer-events:none}
 @keyframes orbitSpin{from{rotate:var(--a0,0deg)}to{rotate:calc(var(--a0,0deg) + 360deg)}}
 .orbit .sat{--a0:0deg;position:absolute;top:0;left:50%;translate:-50% -50%;display:grid;place-items:center;width:26px;height:26px;border-radius:10px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--border-2);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer;animation:orbitSpin linear infinite;animation-direction:reverse;transition:border-color .25s,box-shadow .25s;padding:0;pointer-events:auto;z-index:3}
@@ -335,7 +351,8 @@ html.no-anim .pop-in{animation:none}
 .psearch input{width:100%;padding:.85rem 3rem .85rem 1.2rem;border-radius:16px;border:1px solid var(--border-2);background:var(--card);color:var(--text);font-size:.95rem;transition:all var(--tr);box-shadow:var(--shadow-sm)}
 .psearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent)}
 .psearch>svg{position:absolute;top:50%;inset-inline-start:1rem;transform:translateY(-50%);width:19px;height:19px;color:var(--muted);pointer-events:none}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:1.5rem;perspective:1400px}
+.pgrid{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:1.5rem;perspective:1400px}
+.pgrid .pcard{flex:0 1 340px;width:100%;max-width:340px}
 .pcard{position:relative;padding:1.7rem;display:flex;flex-direction:column;gap:.65rem;transform-style:preserve-3d;transition:box-shadow var(--tr),border-color var(--tr)}
 .pcard:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--border));box-shadow:var(--shadow)}
 .pcard .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--accent) 10%,transparent),transparent 55%);opacity:0;transition:opacity .3s}
@@ -940,10 +957,14 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
       <div class="auth-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>برای ورود، همان ایمیلی را بنویسید که هنگام ثبت‌نام استفاده کردید. حساب ندارید؟ از تب «ثبت‌نام» بسازید — لینک تأیید به ایمیل شما ارسال می‌شود.</span></div>
     </form>
     <form id="registerForm" novalidate style="display:none">
-      <div class="field"><label for="rgName">نام و نام خانوادگی</label><input id="rgName" type="text" autocomplete="name"><span class="fe">نام خود را وارد کنید.</span></div>
-      <div class="field"><label for="rgUser">ایمیل</label><input id="rgUser" type="email" autocomplete="email" dir="ltr" style="text-align:left" placeholder="you@example.com"><span class="fe">یک ایمیل معتبر وارد کنید؛ لینک تأیید به همین آدرس ارسال می‌شود.</span></div>
-      <div class="field"><label for="rgPass">رمز عبور</label><div class="pw-wrap"><input id="rgPass" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-eye="rgPass" aria-label="نمایش رمز عبور" title="نمایش / پنهان‌سازی رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="fe">رمز عبور باید حداقل ۸ نویسه و ترکیبی از حرف و رقم باشد.</span><div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i><b id="pwLabel"></b></div></div>
-      <div class="field"><label for="rgPass2">تکرار رمز عبور</label><div class="pw-wrap"><input id="rgPass2" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-eye="rgPass2" aria-label="نمایش رمز عبور" title="نمایش / پنهان‌سازی رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="fe">رمزها یکسان نیستند.</span><span class="fm" id="rgPass2Note" aria-live="polite"></span></div>
+      <div class="f2">
+        <div class="field"><label for="rgName">نام و نام خانوادگی</label><input id="rgName" type="text" autocomplete="name"><span class="fe">نام خود را وارد کنید.</span></div>
+        <div class="field"><label for="rgUser">ایمیل</label><input id="rgUser" type="email" autocomplete="email" dir="ltr" style="text-align:left" placeholder="you@example.com"><span class="fe">یک ایمیل معتبر وارد کنید؛ لینک تأیید به همین آدرس ارسال می‌شود.</span></div>
+      </div>
+      <div class="f2">
+        <div class="field"><label for="rgPass">رمز عبور</label><div class="pw-wrap"><input id="rgPass" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-eye="rgPass" aria-label="نمایش رمز عبور" title="نمایش / پنهان‌سازی رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="fe">رمز عبور باید حداقل ۸ نویسه و ترکیبی از حرف و رقم باشد.</span><div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i><b id="pwLabel"></b></div></div>
+        <div class="field"><label for="rgPass2">تکرار رمز عبور</label><div class="pw-wrap"><input id="rgPass2" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-pw-eye="rgPass2" aria-label="نمایش رمز عبور" title="نمایش / پنهان‌سازی رمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="fe">رمزها یکسان نیستند.</span><span class="fm" id="rgPass2Note" aria-live="polite"></span></div>
+      </div>
       <div id="cfTsRegister" style="margin-bottom:1rem"></div>
       <button type="submit" class="btn btn-primary" style="width:100%">ایجاد حساب</button>
       <div class="auth-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>یک حساب برای همهٔ محصولات آدوان کافی است؛ پس از تأیید ایمیل، همین حساب در همهٔ سرویس‌ها فعال می‌شود و رمز عبور فقط در سرویس احراز هویت نگهداری می‌شود.</span></div>
@@ -984,6 +1005,11 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
         <button data-v="off" role="radio">غیرفعال</button>
       </div>
       <p class="set-note">غیرفعال‌سازی انیمیشن برای کاربرانی است که حرکت کمتر را ترجیح می‌دهند یا دچار حساسیت به حرکت هستند.</p>
+    </div>
+    <div class="set-group" id="sessGroup" style="display:none"><label>نشست‌های فعال دستگاه‌ها</label>
+      <p class="set-note">هر دستگاه (موبایل/تبلت/دسکتاپ) یک نشست دارد؛ با «پایان نشست»، آن دستگاه حداکثر تا یک دقیقه بعد از حساب شما خارج می‌شود.</p>
+      <div id="sessBox" style="display:grid;gap:.45rem"><span class="muted" style="font-size:.8rem">در حال دریافت…</span></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="notifBtn" style="margin-top:.6rem">فعال‌سازی اعلان مرورگر</button>
     </div>
   </div>
 </div>
@@ -1195,13 +1221,27 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- اعمال تم و شخصی‌سازی ---------- */
 const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+/* افکت آفتاب‌پرسی: باریکهٔ نور + پرتوهای چرخان هنگام تعویض تم/رنگ — بدون انیمیشن‌های سنگین */
+function triggerThemeSweep(){
+  if(document.documentElement.classList.contains('no-anim'))return;
+  if(byId('themeSweep'))return;
+  const d=document.createElement('div');
+  d.id='themeSweep';d.className='theme-sweep';d.setAttribute('aria-hidden','true');
+  d.innerHTML='<span class="burst"></span><span class="rays"></span>';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),950);
+}
 function applyTheme(){
   const t=prefs.theme;
   const dark=(t==='dark')||(t==='auto'&&mqDark.matches);
-  document.documentElement.dataset.theme=dark?'dark':'light';
-  document.documentElement.dataset.accent=prefs.accent||'blue';
-  document.documentElement.dataset.fs=prefs.fs||'m';
-  document.documentElement.classList.toggle('no-anim',prefs.anim===false);
+  const html=document.documentElement;
+  const changed=html.dataset.theme!==undefined&&(html.dataset.theme!==(dark?'dark':'light')||html.dataset.accent!==(prefs.accent||'blue'));
+  html.dataset.theme=dark?'dark':'light';
+  html.dataset.accent=prefs.accent||'blue';
+  html.dataset.fs=prefs.fs||'m';
+  html.classList.toggle('no-anim',prefs.anim===false);
+  /* افکت فقط روی تغییرِ تعاملی (نه بارگذاری اولیه) */
+  if(changed&&document.body)triggerThemeSweep();
 }
 mqDark.addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()});
 
@@ -1809,7 +1849,34 @@ function applySessionUser(session){
   return true;
 }
 /* نشست تک‌فعال هر پلتفرم: هر ۶۰ ثانیه به وارکر گزارش می‌دهد؛ اگر نشستِ جدیدتری
-   همان پلتفرم فعال باشد، این دستگاه خودکار خارج می‌شود. */
+   همان پلتفرم فعال باشد یا این نشست از حساب کاربر پایان داده شده باشد، پاپ شیشه‌ای نمایش داده می‌شود. */
+function mySessionId(session){
+  try{const p=JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.session_id||''}catch(e){return ''}
+}
+/* پاپ شیشه‌ای پایان نشست + اعلان مرورگر (اگر مجاز باشد) */
+function showSessionEnded(reason){
+  const txt=reason==='killed'
+    ?'این نشست از بخش «نشست‌های فعال» حساب شما پایان داده شد.'
+    :'همین حالا در دستگاه دیگری از همین نوع وارد شدید؛ برای حفظ امنیت، نشست این دستگاه بسته شد.';
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('آدوان — پایان نشست',{body:txt})}catch(e){}
+  const old=byId('sessionEndModal');if(old)old.remove();
+  const ov=document.createElement('div');
+  ov.id='sessionEndModal';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','پایان نشست');
+  ov.style.cssText='position:fixed;inset:0;z-index:230;display:grid;place-items:center;padding:1rem;background:rgba(9,13,26,.48);-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px)';
+  ov.innerHTML=`<div style="width:min(440px,94vw);text-align:center;border-radius:22px;padding:1.9rem 1.4rem;background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 30px 80px -20px rgba(0,0,0,.55)">
+    <div style="width:54px;height:54px;margin:0 auto .8rem;border-radius:17px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)">${I('lock',26)}</div>
+    <h3 style="font-size:1.06rem;margin:0 0 .55rem">نشست شما پایان یافت</h3>
+    <p style="font-size:.87rem;line-height:2;margin:0 0 1.1rem;color:var(--text);opacity:.9">${txt}</p>
+    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="seRelogin">ورود دوباره</button>
+      <button class="btn btn-soft" id="seHome">رفتن به صفحهٔ اصلی</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  byId('seRelogin').addEventListener('click',()=>{close();openAuth(false)});
+  byId('seHome').addEventListener('click',()=>{close();location.hash='#home';window.scrollTo({top:0,behavior:'smooth'})});
+}
 function startSessionHeartbeat(){
   clearInterval(window.__hbTimer);
   window.__hbTimer=setInterval(async()=>{
@@ -1819,10 +1886,10 @@ function startSessionHeartbeat(){
       if(!s){clearInterval(window.__hbTimer);return}
       const r=await fetch('/api/session/heartbeat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.access_token},body:'{}'});
       const out=await r.json().catch(()=>({}));
-      if(out.ok&&out.superseded){
+      if(out.ok&&(out.superseded||out.killed)){
         clearInterval(window.__hbTimer);
-        showBlockNotice({forever:false,until:new Date(Date.now()+60000),prods:[],msg:'نشست شما در دستگاه دیگری از همین نوع فعال شد؛ برای حفظ امنیت، این نشست پایان یافت.'});
-        await doSignOut();
+        doSignOut();
+        showSessionEnded(out.killed?'killed':'replaced');
       }
     }catch(e){}
   },60000);
@@ -1879,7 +1946,8 @@ function openAuth(asAdmin){
   openModal('authModal');
 }
 function setTab(login){
-  const cp=byId('checkEmailPanel');if(cp)cp.style.display='none';
+  /* هنگام جابجایی بین دو تب، همهٔ پنل‌های جانبی (تأیید ایمیل/بازیابی/رمز جدید) بسته می‌شوند */
+  ['checkEmailPanel','forgotPanel','resetPanel'].forEach(id=>{const p=byId(id);if(p)p.style.display='none'});
   byId('loginForm').style.display=login?'':'none';
   byId('registerForm').style.display=login?'none':'';
   byId('tabLogin').classList.toggle('active',login);byId('tabLogin').setAttribute('aria-selected',String(login));
@@ -2056,6 +2124,9 @@ function initAuthForms(){
       <p id="fpText">ایمیل حساب خود را وارد کنید؛ لینک تنظیم رمز جدید برایتان ارسال می‌شود.</p>
       <div class="field"><input id="fpEmail" type="email" autocomplete="email" dir="ltr" style="text-align:left" placeholder="you@example.com" aria-label="ایمیل حساب"></div>
       <button type="button" id="fpSend" class="btn btn-primary">ارسال لینک بازیابی</button>
+      <button type="button" id="fpOtpBtn" class="btn btn-ghost">روش دوم — کد ورود یک‌بارمصرف</button>
+      <div class="field" id="fpOtpRow" style="display:none;margin-top:.4rem"><input id="fpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد شش‌رقمی داخل پیامک/ایمیل" aria-label="کد یک‌بارمصرف"><span class="fm" id="fpOtpNote" aria-live="polite"></span></div>
+      <button type="button" id="fpVerify" class="btn btn-primary" style="display:none;margin-top:.4rem">تأیید کد و ادامه</button>
       <button type="button" id="fpBack" class="btn btn-ghost">بازگشت به ورود</button>`;
     sheet.appendChild(fp);
   }
@@ -2070,15 +2141,48 @@ function initAuthForms(){
   const showFP=()=>{byId('loginForm').style.display='none';byId('registerForm').style.display='none';fp.style.display='';rp.style.display='none';byId('authTitle').textContent='بازیابی رمز عبور'};
   window.__adwanShowResetPw=()=>{byId('loginForm').style.display='none';byId('registerForm').style.display='none';fp.style.display='none';rp.style.display='';byId('authTitle').textContent='تنظیم رمز عبور جدید';openModal('authModal')};
   byId('fpBack').addEventListener('click',()=>{fp.style.display='none';setTab(true);byId('authTitle').textContent='ورود به حساب کاربری'});
+  /* پیام روشن برای خطاهای ارسال ایمیل — سقف سوپابیس ۲ ایمیل در ساعت است */
+  const resetErr=m=>{
+    if(/Error sending (recovery|magic|signup) email/i.test(m))return 'سرویس ایمیل موقتاً ارسال را رد کرد؛ حدود چند دقیقه بعد دوباره امتحان کنید (سقف ارسال سوپابیس ۲ ایمیل در ساعت است) یا از «روش دوم — کد یک‌بارمصرف» استفاده کنید.';
+    return rateLimitMsg(m);
+  };
   byId('fpSend').addEventListener('click',async()=>{
     const btn=byId('fpSend'),email=canonicalEmail(byId('fpEmail').value).email;
     if(!/.+@.+\..+/.test(email)){toast('ایمیل معتبر وارد کنید.','err');return}
     btn.disabled=true;btn.textContent='در حال ارسال…';
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
     btn.disabled=false;btn.textContent='ارسال لینک بازیابی';
-    if(error){toast(rateLimitMsg(error.message||'')||('ارسال ناموفق بود: '+(error.message||'')),'err');return}
-    byId('fpText').innerHTML=`لینک تنظیم رمز جدید به <b>${esc(email)}</b> ارسال شد. ایمیل را باز کنید و روی دکمهٔ داخلش بزنید تا همین‌جا به مرحلهٔ «رمز جدید» بروید.<br><small>پوشهٔ اسپم را هم بررسی کنید.</small>`;
+    if(error){toast(resetErr(error.message||'')||('ارسال ناموفق بود: '+(error.message||'')),'err');return}
+    byId('fpText').innerHTML=`لینک تنظیم رمز جدید به <b>${esc(email)}</b> ارسال شد. ایمیل را باز کنید و روی دکمهٔ داخلش بزنید تا همین‌جا به مرحلهٔ «رمز جدید» بروید.<br><small>پوشهٔ اسپم را هم بررسی کنید؛ اگر ایمیل نیامد، روش دوم پایین همین پنجره است.</small>`;
     toast('لینک بازیابی ارسال شد.','info');
+  });
+  /* روش دوم: کد یک‌بارمصرف (magiclink OTP) — وقتی لینک بازیابی نیامده باشد */
+  byId('fpOtpBtn').addEventListener('click',async()=>{
+    const btn=byId('fpOtpBtn'),email=canonicalEmail(byId('fpEmail').value).email;
+    if(!/.+@.+\..+/.test(email)){toast('ایمیل معتبر وارد کنید.','err');return}
+    btn.disabled=true;btn.textContent='در حال ارسال کد…';
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    btn.disabled=false;btn.textContent='روش دوم — کد ورود یک‌بارمصرف';
+    if(error){toast(resetErr(error.message||'')||('ارسال کد ناموفق بود: '+(error.message||'')),'err');return}
+    byId('fpOtpRow').style.display='';byId('fpVerify').style.display='';
+    byId('fpOtpNote').className='fm show good';
+    byId('fpOtpNote').innerHTML='کد شش‌رقمی به <b>'+esc(email)+'</b> ارسال شد؛ بعد از تأیید، رمز جدید را انتخاب می‌کنید.';
+    byId('fpCode').focus();
+    toast('کد یک‌بارمصرف ارسال شد.','info');
+  });
+  byId('fpVerify').addEventListener('click',async()=>{
+    const btn=byId('fpVerify'),email=canonicalEmail(byId('fpEmail').value).email,code=norm(byId('fpCode').value);
+    if(!/^\d{6}$/.test(code)){toast('کد شش‌رقمی را وارد کنید.','err');return}
+    btn.disabled=true;btn.textContent='در حال بررسی…';
+    const {data,error}=await sb.auth.verifyOtp({email,token:code,type:'magiclink'});
+    btn.disabled=false;btn.textContent='تأیید کد و ادامه';
+    if(error){toast('کد تأیید نشد: '+error.message,'err');return}
+    if(data&&data.session)applySessionUser(data.session);
+    await sbRefreshProfile();
+    fp.style.display='none';
+    rp.style.display='';byId('authTitle').textContent='تنظیم رمز عبور جدید';
+    byId('rpPass').focus();
+    toast('هویت شما تأیید شد؛ رمز جدید را انتخاب کنید.','info');
   });
   byId('rpSave').addEventListener('click',async()=>{
     const btn=byId('rpSave'),p1=byId('rpPass').value,p2=byId('rpPass2').value;
@@ -2089,8 +2193,14 @@ function initAuthForms(){
     btn.disabled=false;btn.textContent='ذخیرهٔ رمز جدید';
     if(error){toast('ذخیره ناموفق بود: '+(error.message||''),'err');return}
     rp.style.display='none';byId('rpPass').value='';byId('rpPass2').value='';
-    setTab(true);byId('authTitle').textContent='ورود به حساب کاربری';
-    toast('رمز عبور شما به‌روزرسانی شد؛ وارد شوید.','info');
+    if(currentUser()){
+      /* مسیر کد یک‌بارمصرف: نشست فعال است — کاربر وارد می‌ماند */
+      updateAuthUI();closeModal('authModal');
+      toast('رمز عبور به‌روزرسانی شد و وارد حساب خود هستید.','info');
+    }else{
+      setTab(true);byId('authTitle').textContent='ورود به حساب کاربری';
+      toast('رمز عبور شما به‌روزرسانی شد؛ وارد شوید.','info');
+    }
   });
   byId('forgotBtn').addEventListener('click',showFP);
   byId('loginForm').addEventListener('submit',async e=>{
@@ -2192,7 +2302,55 @@ function initAuthForms(){
 /* آدوان — بخش ۴: شخصی‌سازی UI، جستجوی هوشمند، توصیه‌گر و چت‌بات */
 
 /* ---------- مودال شخصی‌سازی ---------- */
-function openSettings(){syncSettingsUI();openModal('settingsModal')}
+function openSettings(){
+  syncSettingsUI();
+  openModal('settingsModal');
+  renderMySessions();
+}
+/* بخش «نشست‌های فعال دستگاه‌ها» در پنجرهٔ شخصی‌سازی — فقط برای کاربر واردشده */
+async function renderMySessions(){
+  const grp=byId('sessGroup'),box=byId('sessBox');
+  if(!grp||!sb)return;
+  let session=null;
+  try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(!session){grp.style.display='none';return}
+  grp.style.display='';
+  try{
+    const r=await fetch('/api/my/sessions',{headers:{authorization:'Bearer '+session.access_token}});
+    const out=await r.json();
+    const rows=out.sessions||[];
+    const mine=mySessionId(session);
+    const plat={mobile:['mobile','📱 موبایل'],tablet:['mobile','📟 تبلت'],desktop:['cpu','💻 دسکتاپ']};
+    box.innerHTML=rows.length?rows.map(s=>{
+      const cur=s.session_id===mine;
+      const info=plat[s.platform]||['cpu',s.platform];
+      const active=s.last_seen&&Date.parse(s.last_seen)>Date.now()-90e3;
+      return `<div class="row" style="padding:.45rem .55rem;border:1px solid var(--border);border-radius:12px">
+        <span class="grow" style="min-width:0"><b style="font-size:.82rem">${info[1]}${cur?' <span class="tag user">این دستگاه</span>':''}</b>
+        <small dir="ltr" style="display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75">${esc(s.device||'')}</small>
+        <small style="opacity:.75">${active?'فعال الان':'آخرین حضور: '+esc(new Date(s.last_seen).toLocaleString('fa-IR'))}</small></span>
+        <button class="btn btn-sm ${cur?'':'btn-soft'}" data-kill-sess="${esc(s.session_id)}" style="${cur?'':''}">${cur?'خروج از این دستگاه':'پایان نشست'}</button>
+      </div>`;
+    }).join(''):'<span class="muted" style="font-size:.8rem">هنوز نشستی ثبت نشده؛ حداکثر تا یک دقیقه بعد اینجا نمایش داده می‌شود.</span>';
+    $$('[data-kill-sess]',box).forEach(b=>b.addEventListener('click',async()=>{
+      const sid=b.dataset.killSess;
+      if(sid===mine){
+        closeModal('settingsModal');
+        doSignOut();renderHeroHello();
+        toast('از حساب خود خارج شدید.','info');
+        return;
+      }
+      b.disabled=true;b.textContent='…';
+      try{
+        await fetch('/api/my/sessions/kill',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},body:JSON.stringify({session_id:sid})});
+        toast('نشست دستگاه مقصد پایان یافت.','info');
+        renderMySessions();
+      }catch(e){b.disabled=false;b.textContent='پایان نشست';toast('عملیات ناموفق بود؛ دوباره تلاش کنید.','err')}
+    }));
+  }catch(e){
+    box.innerHTML='<span class="muted" style="font-size:.8rem">دریافت نشست‌ها ناموفق بود.</span>';
+  }
+}
 function syncSettingsUI(){
   $$('#segTheme button').forEach(b=>{const on=b.dataset.v===prefs.theme;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on))});
   $$('#swatches .sw').forEach(b=>{const on=b.dataset.v===prefs.accent;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on))});
@@ -2208,6 +2366,13 @@ function segBind(id,key,cast){
 }
 segBind('segTheme','theme');segBind('swatches','accent');segBind('segFs','fs');
 segBind('segAnim','anim',v=>v==='on');
+/* اعلان مرورگر برای رویدادهای حساب (مثل پایان نشست در دستگاه دیگر) */
+byId('notifBtn').addEventListener('click',async()=>{
+  if(!window.Notification){toast('مرورگر شما از اعلان پشتیبانی نمی‌کند.','err');return}
+  const p=await Notification.requestPermission();
+  if(p==='granted'){toast('اعلان‌ها فعال شد؛ پایان نشست‌ها را در همین مرورگر می‌بینید.','info');try{new Notification('آدوان',{body:'اعلان‌های حساب شما فعال شد.'})}catch(e){}}
+  else if(p==='denied')toast('مجوز اعلان در مرورگر رد شد؛ از تنظیمات مرورگر می‌توانید فعالش کنید.','info');
+});
 
 /* ---------- جستجوی هوشمند ---------- */
 let searchItems=[];

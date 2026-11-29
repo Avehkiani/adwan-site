@@ -3,6 +3,10 @@
   "name": "adwan-site",
   "main": "src/worker.js",
   "compatibility_date": "2025-01-01",
+  // هوش مصنوعی Workers خود Cloudflare — دستیار سایت بدون نیاز به هیچ کلید خارجی
+  "ai": {
+    "binding": "AI"
+  },
   // فقط فایل‌های استاتیک؛ no build
   "assets": {
     "directory": "./public",

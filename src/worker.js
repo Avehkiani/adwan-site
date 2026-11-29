@@ -221,6 +221,15 @@ async function apiChat(req, env) {
     if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') msgs.push({ role: m.role, content: trunc(m.content, 1200) });
   }
   msgs.push({ role: 'user', content: trunc(String(b.message), 1200) });
+  /* اولویت: binding هوش مصنوعی خود Workers (بدون نیاز به کلید) → کلید سازگار OpenAI → خطا */
+  if (env.AI) {
+    try {
+      const aiModel = env.AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+      const aiOut = await env.AI.run(aiModel, { messages: msgs, max_tokens: 700, temperature: 0.4 });
+      const aiReply = aiOut && (aiOut.response || (Array.isArray(aiOut) && aiOut.map(x => (x && x.response) || '').join('')));
+      if (aiReply) return j({ reply: String(aiReply).slice(0, 2500), llm: true, via: 'workers-ai' });
+    } catch (e) { /* اگر Workers AI خطا داد، مسیر کلید امتحان می‌شود */ }
+  }
   const base = (env.LLM_BASE || 'https://open.bigmodel.cn/api/paas/v4').replace(/\/$/, '');
   const model = env.LLM_MODEL || 'glm-4-flash';
   const rr = await fetch(base + '/chat/completions', {
@@ -259,10 +268,12 @@ async function sessionHeartbeat(req, env) {
   const device = trunc((req.headers.get('user-agent') || '').replace(/\s+/g, ' '), 110);
   const now = new Date().toISOString();
   /* اگر ردیف نشست موجود است فقط last_seen به‌روز شود (created_at ثابت بماند) */
-  const ex = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid) + '&select=session_id,created_at');
+  const ex = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid) + '&select=session_id,created_at,killed');
   const exRows = ex.ok ? await ex.json().catch(() => []) : [];
   let ok;
   if (ex.ok && exRows.length) {
+    /* نشست پایان‌داده‌شده از حساب کاربر نباید دوباره زنده شود */
+    if (exRows[0].killed) return j({ ok: true, superseded: false, killed: true, platform });
     ok = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid), { method: 'PATCH', body: JSON.stringify({ last_seen: now }) });
   } else {
     ok = await sbRest(env, '/rest/v1/user_sessions', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ session_id: sid, user_id: user.id, email: user.email || '', platform, device, created_at: now, last_seen: now }) });
@@ -273,11 +284,41 @@ async function sessionHeartbeat(req, env) {
     return j({ ok: false, detail: t.slice(0, 160) });
   }
   /* newest created_at همان پلتفرم برنده است؛ اگر نشست فعالِ جدیدتری هست، این نشست بیرون می‌رود */
-  const all = await sbRest(env, '/rest/v1/user_sessions?user_id=eq.' + user.id + '&platform=eq.' + platform + '&order=created_at.desc&limit=10&select=session_id,created_at,last_seen');
+  const all = await sbRest(env, '/rest/v1/user_sessions?user_id=eq.' + user.id + '&platform=eq.' + platform + '&killed=eq.false&order=created_at.desc&limit=10&select=session_id,created_at,last_seen');
   const rows = all.ok ? await all.json().catch(() => []) : [];
   const newest = rows[0];
   const superseded = !!(newest && newest.session_id !== sid && newest.last_seen && Date.parse(newest.last_seen) > Date.now() - 90e3);
   return j({ ok: true, superseded, platform });
+}
+/* نشست‌های خود کاربر برای نمایش در پنجرهٔ شخصی‌سازی */
+async function mySessions(req, env) {
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return j({ error: 'unauthorized' }, 401);
+  const ur = await fetch(env.SB_URL + '/auth/v1/user', { headers: { 'apikey': env.SB_KEY, 'authorization': auth } });
+  if (!ur.ok) return j({ error: 'unauthorized' }, 401);
+  const user = await ur.json().catch(() => null);
+  if (!user || !user.id) return j({ error: 'unauthorized' }, 401);
+  const r = await sbRest(env, '/rest/v1/user_sessions?user_id=eq.' + user.id + '&killed=eq.false&order=last_seen.desc&limit=30&select=session_id,platform,device,created_at,last_seen');
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    if (/PGRST205|42P01|does not exist/i.test(t)) return j({ needSql: true, sessions: [] });
+    return j({ error: 'upstream', sessions: [] });
+  }
+  return j({ sessions: await r.json().catch(() => []) });
+}
+/* پایان دادن به یک نشست از سمت خود کاربر: فلگ killed=true → heartbeat همان دستگاه بیرون می‌آید */
+async function mySessionKill(req, env) {
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return j({ error: 'unauthorized' }, 401);
+  const ur = await fetch(env.SB_URL + '/auth/v1/user', { headers: { 'apikey': env.SB_KEY, 'authorization': auth } });
+  if (!ur.ok) return j({ error: 'unauthorized' }, 401);
+  const user = await ur.json().catch(() => null);
+  if (!user || !user.id) return j({ error: 'unauthorized' }, 401);
+  const b = await req.json().catch(() => null);
+  if (!b || !b.session_id) return j({ error: 'bad_request' }, 400);
+  const r = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(b.session_id) + '&user_id=eq.' + user.id, { method: 'PATCH', body: JSON.stringify({ killed: true }) });
+  if (!r.ok) return j({ ok: false, detail: 'پایان نشست ناموفق بود' }, 502);
+  return j({ ok: true });
 }
 /* فهرست نشست‌ها برای مدیر: دستگاه، پلتفرم، آخرین حضور */
 async function apiSessions(req, env) {
@@ -418,11 +459,13 @@ export default {
     if (url.pathname === '/api/contact' && request.method === 'POST') return contactProxy(request, env, ctx);
     if (url.pathname === '/api/newsletter/send' && request.method === 'POST') return newsletterSend(request, env);
     if (url.pathname === '/api/chat' && request.method === 'POST') return apiChat(request, env);
-    if (url.pathname === '/api/chat') return j({ llm: !!env.LLM_API_KEY });
+    if (url.pathname === '/api/chat') return j({ llm: !!(env.AI || env.LLM_API_KEY) });
     if (url.pathname === '/api/access') return apiAccess(request, env);
     if (url.pathname === '/api/block-webhook' && request.method === 'POST') return apiBlockWebhook(request, env);
     if (url.pathname === '/api/session/heartbeat' && request.method === 'POST') return sessionHeartbeat(request, env);
     if (url.pathname === '/api/sessions') return apiSessions(request, env);
+    if (url.pathname === '/api/my/sessions') return mySessions(request, env);
+    if (url.pathname === '/api/my/sessions/kill' && request.method === 'POST') return mySessionKill(request, env);
     if (url.pathname === '/api/pow/verify' && request.method === 'POST') return powVerifyEndpoint(request, env);
     if (url.pathname === '/sitemap.xml') return sitemapXML(env);
     /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */

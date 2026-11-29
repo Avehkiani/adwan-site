@@ -143,7 +143,22 @@ function themeInit(){
   byId('themeBtn').addEventListener('click',()=>{
     const cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
     document.documentElement.dataset.theme=cur;localStorage.setItem('adwan-admin-theme',cur);
+    /* افکت آفتاب‌پرسی هنگام تعویض تم — هماهنگ با سایت */
+    triggerThemeSweep();
   });
+}
+/* باریکهٔ نور + پرتوهای چرخان هنگام تعویض تم */
+function triggerThemeSweep(){
+  if(byId('themeSweep'))return;
+  const d=document.createElement('div');
+  d.id='themeSweep';d.setAttribute('aria-hidden','true');
+  d.style.cssText='position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden';
+  d.innerHTML='<span class="tsb"></span><span class="tsr"></span>';
+  const st=document.createElement('style');
+  st.textContent='.tsb{position:absolute;left:50%;top:6%;width:240vmax;height:240vmax;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,238,190,.30) 0%,rgba(255,238,190,.12) 20%,transparent 52%);animation:tsBurst .8s ease-out forwards}.tsr{position:absolute;inset:-30%;background:conic-gradient(from 8deg,transparent 0deg,rgba(255,236,180,.14) 6deg,transparent 13deg,transparent 34deg,rgba(255,236,180,.10) 40deg,transparent 47deg,transparent 92deg,rgba(255,236,180,.12) 98deg,transparent 105deg,transparent 152deg,rgba(255,236,180,.09) 158deg,transparent 165deg,transparent 236deg,rgba(255,236,180,.11) 242deg,transparent 249deg,transparent 300deg,rgba(255,236,180,.13) 306deg,transparent 313deg);animation:tsRays .9s ease-out forwards;opacity:.9}@keyframes tsBurst{from{opacity:.9;scale:.18}55%{opacity:.5}to{opacity:0;scale:1}}@keyframes tsRays{from{transform:rotate(-24deg);opacity:.85}to{transform:rotate(28deg);opacity:0}}';
+  document.head.appendChild(st);
+  document.body.appendChild(d);
+  setTimeout(()=>{d.remove();st.remove()},950);
 }
 
 /* ---------- فرم‌ساز ---------- */
@@ -1371,9 +1386,12 @@ create table if not exists user_sessions(
   email text,
   platform text not null,
   device text,
+  killed boolean default false,
   created_at timestamptz default now(),
   last_seen timestamptz default now()
 );
+-- اگر جدول را قبلاً ساخته‌اید، فقط این ستون اضافه می‌شود:
+alter table user_sessions add column if not exists killed boolean default false;
 alter table user_sessions enable row level security;
 
 -- ۳) فقط مدیر کل یا مدیر اجراییِ دارای دسترسی می‌تواند پروفایل‌ها را ویرایش کند
@@ -1791,14 +1809,34 @@ function startSessionHeartbeat(){
       if(!s){clearInterval(window.__hbTimer);return}
       const r=await fetch('/api/session/heartbeat',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+s.access_token},body:'{}'});
       const out=await r.json().catch(()=>({}));
-      if(out.ok&&out.superseded){
+      if(out.ok&&(out.superseded||out.killed)){
         clearInterval(window.__hbTimer);
-        alert('نشست شما در دستگاه دیگری از همین نوع فعال شد؛ این نشست پایان یافت.');
-        await sb.auth.signOut();
-        location.reload();
+        try{await sb.auth.signOut()}catch(e){}
+        showSessionEnded(out.killed?'killed':'replaced');
       }
     }catch(e){}
   },60000);
+}
+/* پاپ شیشه‌ای تمام‌صفحهٔ پایان نشست — پس‌زمینه محو و شیشه‌ای؛ دکمه‌ها: ورود دوباره / بستن */
+function showSessionEnded(reason){
+  const txt=reason==='killed'
+    ?'این نشست از بخش «نشست‌های فعال» حساب شما پایان داده شد.'
+    :'همین حالا در دستگاه دیگری از همین نوع وارد شدید؛ برای حفظ امنیت، نشست این دستگاه بسته شد.';
+  const old=byId('sessionEndModal');if(old)old.remove();
+  const ov=document.createElement('div');
+  ov.id='sessionEndModal';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');
+  ov.style.cssText='position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:1rem;background:rgba(9,13,26,.48);-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px)';
+  ov.innerHTML=`<div style="width:min(440px,94vw);text-align:center;border-radius:22px;padding:1.9rem 1.4rem;background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--border);box-shadow:0 30px 80px -20px rgba(0,0,0,.55)">
+    <h3 style="font-size:1.06rem;margin:0 0 .55rem">نشست شما پایان یافت</h3>
+    <p style="font-size:.87rem;line-height:2;margin:0 0 1.1rem;color:var(--text);opacity:.9">${txt}</p>
+    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn primary sm" id="seRelogin">ورود دوباره</button>
+      <button class="btn sm" id="seClose">بستن</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  byId('seRelogin').addEventListener('click',()=>{ov.remove();location.href='/'});
+  byId('seClose').addEventListener('click',()=>ov.remove());
 }
 start();
 </script>
