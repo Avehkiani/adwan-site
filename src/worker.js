@@ -192,8 +192,6 @@ const trunc = (s, n) => String(s || '').slice(0, n);
 async function apiChat(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'x';
   if (!rateOK(ip)) return j({ error: 'rate_limited', detail: 'پیام‌های شما زیاد بوده؛ چند دقیقه بعد تلاش کنید.' }, 429);
-  const key = env.LLM_API_KEY;
-  if (!key) return j({ error: 'no_key' }, 503);
   const b = await req.json().catch(() => null);
   if (!b || !b.message) return j({ error: 'bad_request' }, 400);
   const c = await fetchSiteContent(env);
@@ -222,14 +220,18 @@ async function apiChat(req, env) {
   }
   msgs.push({ role: 'user', content: trunc(String(b.message), 1200) });
   /* اولویت: binding هوش مصنوعی خود Workers (بدون نیاز به کلید) → کلید سازگار OpenAI → خطا */
+  let aiErr = '';
   if (env.AI) {
     try {
       const aiModel = env.AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
       const aiOut = await env.AI.run(aiModel, { messages: msgs, max_tokens: 700, temperature: 0.4 });
       const aiReply = aiOut && (aiOut.response || (Array.isArray(aiOut) && aiOut.map(x => (x && x.response) || '').join('')));
       if (aiReply) return j({ reply: String(aiReply).slice(0, 2500), llm: true, via: 'workers-ai' });
-    } catch (e) { /* اگر Workers AI خطا داد، مسیر کلید امتحان می‌شود */ }
+      aiErr = 'پاسخ خالی از مدل';
+    } catch (e) { aiErr = String((e && e.message) || e); }
   }
+  const key = env.LLM_API_KEY;
+  if (!key) return j({ error: 'no_key', detail: 'Workers AI هم پاسخ نداد' + (aiErr ? ': ' + aiErr : '') }, 503);
   const base = (env.LLM_BASE || 'https://open.bigmodel.cn/api/paas/v4').replace(/\/$/, '');
   const model = env.LLM_MODEL || 'glm-4-flash';
   const rr = await fetch(base + '/chat/completions', {
