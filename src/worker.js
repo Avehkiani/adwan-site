@@ -263,6 +263,55 @@ function jsonLd(s) {
   if (faqs.length) graph.push({ '@type': 'FAQPage', '@id': s.site + '/#faq', mainEntity: faqs.map(f => ({ '@type': 'Question', name: trunc(f.q, 140), acceptedAnswer: { '@type': 'Answer', text: trunc(f.a, 500) } })) });
   return { '@context': 'https://schema.org', '@graph': graph };
 }
+/* ---------- مسدودسازی در سطح سامانه‌ها: استعلام وضعیت برای محصولات ----------
+   محصولات با دیتابیس خودشان کار می‌کنند؛ برای اعمال مسدودی، بک‌اند هر محصول
+   هنگام ورود/نشست این نقطه را صدا می‌زند:
+     GET /api/access?email=user@x.com[&product=product-id]
+   یا با هدر Authorization: Bearer <JWT کاربر> (بدون ایمیل، خودش حل می‌شود)
+   پاسخ: {allowed, until, reason, message, products[]} */
+async function apiAccess(req, env) {
+  const u = new URL(req.url);
+  let email = (u.searchParams.get('email') || '').trim().toLowerCase();
+  const product = u.searchParams.get('product') || '';
+  if (!email) {
+    const auth = req.headers.get('authorization') || '';
+    if (auth.startsWith('Bearer ') && auth.length > 30) {
+      try {
+        const r = await fetch(env.SB_URL + '/auth/v1/user', { headers: { 'apikey': env.SB_KEY, 'authorization': auth } });
+        if (r.ok) { const ud = await r.json(); email = String(ud.email || '').toLowerCase(); }
+      } catch (e) {}
+    }
+  }
+  if (!email || !email.includes('@')) return j({ error: 'bad_request', detail: 'email یا JWT لازم است' }, 400);
+  const q = await sbRest(env, '/rest/v1/profiles?email=ilike.' + encodeURIComponent(email) + '&select=email,blocked_until,blocked_reason,blocked_message,blocked_products');
+  if (!q.ok) return j({ error: 'upstream', detail: 'خواندن پروفایل ناموفق بود' }, 502);
+  const rows = await q.json().catch(() => []);
+  const row = Array.isArray(rows) && rows[0];
+  if (!row) return j({ allowed: true, email, note: 'پروفایلی با این ایمیل نیست' });
+  const until = row.blocked_until ? Date.parse(row.blocked_until) : 0;
+  const active = until && until > Date.now();
+  const prods = Array.isArray(row.blocked_products) ? row.blocked_products : [];
+  const info = { until: active ? row.blocked_until : null, reason: row.blocked_reason || '', message: row.blocked_message || '', products: active ? prods : [] };
+  if (active && prods.length && product) {
+    return j({ allowed: !prods.includes(product), product, email, ...info });
+  }
+  return j({ allowed: !active, email, ...info });
+}
+/* وب‌هوک مسدودی: پنل با JWT مدیر صدا می‌زند؛ وارکر URL را از تنظیمات می‌خواند
+   و از سمت سرور POST می‌کند (بدون مشکل CORS برای سامانهٔ مقصد) */
+async function apiBlockWebhook(req, env) {
+  if (!(await isAdminUser(req, env))) return j({ error: 'forbidden', detail: 'فقط مدیر مجاز است' }, 403);
+  const b = await req.json().catch(() => null);
+  if (!b || !b.event) return j({ error: 'bad_request' }, 400);
+  const c = await fetchSiteContent(env);
+  const url = c && c.settings && c.settings.blockWebhook ? String(c.settings.blockWebhook).trim() : '';
+  if (!url) return j({ sent: false, detail: 'آدرس وب‌هوک در تنظیمات ست نشده است' });
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+    return j({ sent: r.ok, status: r.status });
+  } catch (e) { return j({ sent: false, detail: String(e && e.message || e) }); }
+}
+
 async function htmlWithSEO(request, env, ctx) {
   const res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
   let html = await res.text();
@@ -303,6 +352,8 @@ export default {
     if (url.pathname === '/api/newsletter/send' && request.method === 'POST') return newsletterSend(request, env);
     if (url.pathname === '/api/chat' && request.method === 'POST') return apiChat(request, env);
     if (url.pathname === '/api/chat') return j({ llm: !!env.LLM_API_KEY });
+    if (url.pathname === '/api/access') return apiAccess(request, env);
+    if (url.pathname === '/api/block-webhook' && request.method === 'POST') return apiBlockWebhook(request, env);
     if (url.pathname === '/sitemap.xml') return sitemapXML(env);
     /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
     const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&

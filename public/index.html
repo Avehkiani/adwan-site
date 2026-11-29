@@ -459,12 +459,12 @@ html.no-anim .reveal,html.no-anim [data-stagger]>*{opacity:1;transform:none;tran
 .btn-white:hover{transform:translateY(-2px)}
 .contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:1.6rem;align-items:start}
 .cinfo{display:grid;gap:1rem}
-.cinfo-card{display:flex;gap:1rem;padding:1.3rem 1.5rem;align-items:center;transition:all var(--tr);cursor:pointer}
+.cinfo-card{display:flex;gap:1rem;padding:1.3rem 1.5rem;align-items:center;transition:all var(--tr);cursor:pointer;text-decoration:none;color:inherit}
 .cinfo-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
 .cinfo-card .ptile{width:46px;height:46px;border-radius:14px;flex:none}
 .cinfo-card .ptile svg{width:21px;height:21px}
 .cinfo-card b{display:block;font-size:.95rem}
-.cinfo-card span{color:var(--muted);font-size:.84rem;direction:ltr;unicode-bidi:embed}
+.cinfo-card span{display:block;color:var(--muted);font-size:.84rem;direction:ltr;unicode-bidi:embed}
 .cinfo-card span.fa-dir{direction:rtl}
 .cform{padding:clamp(1.5rem,3.5vw,2.2rem)}
 .cform h3{font-size:1.15rem;font-weight:800;margin-bottom:1.2rem}
@@ -1299,15 +1299,31 @@ function renderFaq(){
 }
 function renderContact(){
   const c=content.contact||{};
-  byId('contactInfo').innerHTML=`
-    <div class="card cinfo-card" data-copy="${esc(c.phone||'')}" tabindex="0" role="button" aria-label="کپی شماره تلفن">
-      <div class="ptile">${I('phone',21)}</div><div><b>تلفن پاسخ‌گویی</b><span class="fa-dir">${esc(faDigits(c.phone||''))}</span></div></div>
-    <div class="card cinfo-card" data-copy="${esc(c.email||'')}" tabindex="0" role="button" aria-label="کپی ایمیل">
-      <div class="ptile">${I('mail',21)}</div><div><b>ایمیل</b><span>${esc(c.email||'')}</span></div></div>
-    <div class="card cinfo-card" data-copy="${esc(c.address||'')}" tabindex="0" role="button" aria-label="کپی آدرس">
-      <div class="ptile">${I('pin',21)}</div><div><b>آدرس دفتر مرکزی</b><span class="fa-dir">${esc(faDigits(c.address||''))}</span></div></div>
-    <div class="card cinfo-card">
-      <div class="ptile">${I('clock',21)}</div><div><b>ساعات کاری</b><span class="fa-dir">${esc(faDigits(c.hours||''))}</span></div></div>`;
+  const telHref=v=>{const d=String(v||'').replace(/[۰-۹]/g,x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/[^\d+]/g,'');return d?'tel:'+d:''};
+  /* تلفن‌ها: از فهرست مدیریتی؛ اگر خالی بود همان تک‌فیلد قدیمی */
+  const phones=(c.phones&&c.phones.length?c.phones:(c.phone?[{label:'تلفن پاسخ‌گویی',number:c.phone}]:[]));
+  /* آدرس‌ها: فهرست؛ پیش‌فرض همان تک‌فیلد قدیمی */
+  const addresses=(c.addresses&&c.addresses.length?c.addresses:(c.address?[{label:'دفتر مرکزی',text:c.address}]:[]));
+  /* شعبه‌ها */
+  const branches=(c.branches||[]).filter(b=>b&&(b.name||b.address));
+  let html='';
+  html+=phones.filter(p=>p&&(p.number||'').trim()).map(p=>`<a class="card cinfo-card" href="${esc(telHref(p.number))}" data-copy="${esc(p.number)}" tabindex="0" role="button" aria-label="کپی شماره تلفن">
+      <div class="ptile">${I('phone',21)}</div><div><b>${esc(p.label||'تلفن')}</b><span class="fa-dir" dir="ltr">${esc(faDigits(p.number))}</span></div></a>`).join('');
+  html+=`<div class="card cinfo-card" data-copy="${esc(c.email||'')}" tabindex="0" role="button" aria-label="کپی ایمیل">
+      <div class="ptile">${I('mail',21)}</div><div><b>ایمیل</b><span dir="ltr">${esc(c.email||'')}</span></div></div>`;
+  html+=addresses.filter(a=>a&&(a.text||'').trim()).map(a=>`<div class="card cinfo-card" data-copy="${esc(a.text)}" tabindex="0" role="button" aria-label="کپی آدرس">
+      <div class="ptile">${I('pin',21)}</div><div><b>${esc(a.label||'آدرس')}</b><span class="fa-dir">${esc(faDigits(a.text))}</span></div></div>`).join('');
+  if(c.hours)html+=`<div class="card cinfo-card">
+      <div class="ptile">${I('clock',21)}</div><div><b>ساعات کاری</b><span class="fa-dir">${esc(faDigits(c.hours))}</span></div></div>`;
+  if(branches.length){
+    html+=branches.map(b=>`<div class="card cinfo-card branch-card" data-copy="${esc([b.address,b.phone].filter(Boolean).join(' | '))}" tabindex="0" role="button" aria-label="کپی مشخصات شعبه">
+      <div class="ptile">${I('building',21)}</div><div><b>${esc(b.name||'شعبه')}</b>
+        ${b.phone?`<span class="fa-dir" dir="ltr">${esc(faDigits(b.phone))}</span>`:''}
+        ${b.address?`<span class="fa-dir">${esc(faDigits(b.address))}</span>`:''}
+        ${b.hours?`<span class="fa-dir">${esc(faDigits(b.hours))}</span>`:''}
+      </div></div>`).join('');
+  }
+  byId('contactInfo').innerHTML=html||'';
 }
 function renderFooter(){
   byId('footerProdLinks').innerHTML=content.products.slice(0,5).map(p=>`<li><button data-prod-open="${esc(p.id)}">${esc(p.name)}</button></li>`).join('');
@@ -1464,11 +1480,15 @@ function renderSystem(){
   const host=byId('orbits');if(!host)return;
   const prods=(content.products||[]).filter(p=>p.enabled!==false).slice(0,7);
   const n=prods.length;if(!n){host.innerHTML='';return}
+  /* هندسهٔ مدارها: قطر مدارها با گام ~۱۰٪ تا کف ۳۶٪؛ inset واقعی CSS = نصفِ مازادِ قطر.
+     کوچک‌ترین مدار (۳۶٪ = شعاع ۱۸٪) همیشه بیرون از هستهٔ ۲۳٪ + نصف قمر (۴٪) می‌ماند؛
+     پس هیچ قمری هرگز روی یا داخل هستهٔ آدوان نمی‌گذرد. */
+  const step=Math.min(10,64/(n-1));      /* گام قطر؛ برای ۶ محصول ۱۰٪ و برای ۷ محصول ~۱۰.۷٪ */
+  const dMin=100-(n-1)*step;             /* قطر داخلی‌ترین مدار */
   host.innerHTML=prods.map((p,i)=>{
-    const inset=(n-1-i)*10;                /* گام ۱۰٪: فاصلهٔ حلقه‌ها همیشه ≥ اندازهٔ قمر → بدون همپوشانی */
-    const r=100-inset;                     /* قطر نسبی مدار */
-    const r0=100-10*(n-1);                 /* قطر داخلی‌ترین مدار */
-    const dur=Math.max(10,Math.round(14*Math.pow(r/r0,1.5))); /* قانون کپلر T∝a^1.5: داخلی‌ترین ۱۴ ثانیه */
+    const d=dMin+i*step;                 /* اولین محصول: داخلی‌ترین و سریع‌ترین مدار */
+    const inset=(100-d)/2;
+    const dur=Math.max(10,Math.round(14*Math.pow(d/dMin,1.5))); /* قانون کپلر T∝a^1.5: داخلی‌ترین ۱۴ ثانیه */
     const ang=Math.round(i*137.5);         /* زاویهٔ طلایی: پخش‌شدن یکنواخت از همان ابتدا */
     return `<div class="orbit" style="--a0:${ang}deg;inset:${inset}%;animation-duration:${dur}s"><button type="button" class="sat" data-name="${esc(p.name)}" data-prod-open="${esc(p.id)}" style="animation-duration:${dur}s" aria-label="محصول ${esc(p.name)}" title="${esc(p.name)}">${productIcon(p,18)}</button></div>`;
   }).join('');
