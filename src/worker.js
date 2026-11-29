@@ -248,8 +248,15 @@ function seoData(c) {
 function jsonLd(s) {
   const prods = (s.c.products || []).filter(p => p.enabled !== false);
   const faqs = (s.c.faq || []).filter(f => f.enabled !== false).slice(0, 14);
+  const ct = s.c.contact || {};
   const graph = [
-    { '@type': 'Organization', '@id': s.site + '/#org', name: s.brand.name || 'آدوان', url: s.site, logo: s.site + '/icons/icon-512.png', description: trunc(s.desc, 160) },
+    {
+      '@type': 'Organization', '@id': s.site + '/#org', name: s.brand.name || 'آدوان', alternateName: 'Advan',
+      url: s.site, logo: s.site + '/og.jpg',
+      email: ct.email || 'support@adwan.ir', telephone: ct.phone || '+982191008800',
+      address: { '@type': 'PostalAddress', addressCountry: 'IR', addressLocality: 'تهران', streetAddress: ct.address || 'خیابان ولیعصر، برج فناوری آدوان، طبقهٔ ۹' },
+      description: trunc(s.desc, 160)
+    },
     { '@type': 'WebSite', '@id': s.site + '/#site', url: s.site, name: s.brand.name || 'آدوان', inLanguage: 'fa-IR', publisher: { '@id': s.site + '/#org' } },
     { '@type': 'ItemList', '@id': s.site + '/#products', name: 'محصولات آدوان', itemListElement: prods.slice(0, 12).map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, description: trunc(p.desc || p.tagline || '', 200), url: s.site + '/#products' } })) }
   ];

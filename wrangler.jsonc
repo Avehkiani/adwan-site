@@ -8,7 +8,9 @@
     "directory": "./public",
     "binding": "ASSETS",
     // html rendering: strict → index.html روی / سرو می‌شود
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // همهٔ درخواست‌ها اول از وارکر بگذرند (تزریق سئو + APIها)؛ وارکر برای فایل‌ها ASSETS.fetch می‌زند
+    "run_worker_first": true
   },
   // آدرس موقت workers.dev برای پیش‌نمایش؛ دامنهٔ اختصاصی بعداً با custom_domain اضافه می‌شود
   "workers_dev": true
