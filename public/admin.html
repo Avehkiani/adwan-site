@@ -557,6 +557,11 @@ function tabContent(pane){
     <div class="f-row">
       <div class="field"><label>خط اعتماد زیر دکمه‌ها (اطلاعات نمایشی — کاملاً از پنل)</label><input data-k="hero.trustText" value="${esc(h.trustText||'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**')}"><small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">قسمت بین **…** بولد می‌شود؛ اگر نمی‌خواهید نمایش داده شود، کلید زیر را خاموش کنید یا متن را خالی بگذارید.</small></div>
       <div class="field"><label>نمایش خط اعتماد</label><label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.5rem 0"><input type="checkbox" data-check="hero.trustEnabled" ${h.trustEnabled!==false?'checked':''}> نمایش خط اعتماد در صفحهٔ اصلی</label></div>
+      <div class="field"><label>ستاره‌های امتیاز کنار خط اعتماد</label>
+        <label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" data-check="hero.starsEnabled" ${h.starsEnabled!==false?'checked':''}> نمایش ستاره‌های امتیاز (۵ ستارهٔ پیش‌فرض)</label>
+        <div style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.82rem">تعداد ستاره‌ها:</span><input data-k="hero.starsCount" type="number" min="0" max="5" value="${faNum(h.starsCount!=null?h.starsCount:5)}" style="width:90px;padding:.5rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"><small class="muted">۰ تا ۵؛ ۰ یعنی بدون ستاره. پیش‌فرض ۵.</small></div>
+        <small class="muted" style="font-size:.72rem;display:block;margin-top:.3rem">اگر هم ستاره‌ها و هم خط اعتماد خاموش باشند، کل ردیف مخفی می‌شود.</small>
+      </div>
       <div class="field"><label>ستاره‌های تزئینی منظومه</label>
         <label style="display:flex;gap:.45rem;align-items:center;font-weight:600;padding:.4rem 0"><input type="checkbox" data-check="settings.stars.enabled" ${(content.settings&&content.settings.stars&&content.settings.stars.enabled===false)?'':'checked'}> نمایش ستاره‌های تزئینی در پس‌زمینهٔ منظومه</label>
         <div style="display:flex;gap:.5rem;align-items:center"><span style="font-size:.82rem">تعداد:</span><input data-k="settings.stars.count" type="number" min="0" max="24" value="${faNum((content.settings&&content.settings.stars&&content.settings.stars.count)||8)}" style="width:90px;padding:.5rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)"><small class="muted">۰ یعنی حذف کامل؛ حداکثر ۲۴.</small></div>
@@ -1669,6 +1674,12 @@ async function tabAudit(pane){
           content.hero.trustEnabled=true;
           await saveContent('خط اعتماد با متن پیش‌فرض پر شد (در تب محتوای سایت قابل ویرایش است).');
         },'پرکردن با متن پیش‌فرض');
+        /* ستاره‌های امتیاز: اگر تعداد خارج بازه ۰–۵ باشد، اصلاح خودکار */
+        const sc=(content.hero||{}).starsCount;
+        if(sc!=null&&(sc<0||sc>5||isNaN(sc)))add('low','تعداد ستاره‌های امتیاز هیرو نامعتبر است (باید ۰ تا ۵ باشد).',async()=>{
+          content.hero.starsCount=5;
+          await saveContent('تعداد ستاره‌های امتیاز به ۵ برگردانده شد.');
+        },'اصلاح به ۵ ستاره');
         if(!(content.faq||[]).length)add('med','سوالات متداول خالی است — برای Schema FAQ حداقل ۵ سؤال لازم است (از تب سوالات متداول اضافه کنید).');
         if((content.blog||[]).length<3)add('med','مقالات بلاگ کمتر از ۳ عدد است (رفع آن نیازمند محتوای واقعی است).');
         const shortPosts=content.blog.filter(b=>(b.body||[]).length&&b.body.length<3);

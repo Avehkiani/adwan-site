@@ -742,8 +742,8 @@ footer{background:var(--bg-2);border-top:1px solid var(--border);padding:3.5rem 
         <a href="#products" class="btn btn-primary" id="ctaA" data-mag>مشاهدهٔ محصولات</a>
         <button class="btn btn-ghost" id="ctaB" data-mag><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.7a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.7a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/><path d="M19 3v4M17 5h4"/></svg>گفتگو با دستیار هوشمند</button>
       </div>
-      <div class="hero-trust">
-        <span class="trust-stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span>
+      <div class="hero-trust" id="heroTrust">
+        <span class="trust-stars" id="heroStars" aria-hidden="true"></span>
         <p class="trust-text" id="trustLine"></p>
       </div>
     </div>
@@ -1116,7 +1116,7 @@ const I=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24
 /* ---------- محتوای پیش‌فرض سایت (قابل ویرایش از پنل مدیریت) ---------- */
 const DEFAULT_CONTENT = /*__CONTENT_START__*/{
   brand:{name:'آدوان',latin:'ADWAN.IR',tagline:'مسیر شما به سوی آیندهٔ دیجیتال',blurb:'آدوان؛ همراه هوشمند کسب‌وکار شما در مسیر رشد دیجیتال.'},
-  hero:{badge:'نسل تازهٔ محصولات هوشمند آدوان معرفی شد',trustText:'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**',title:'آیندهٔ کسب‌وکار شما، <span class="grad-text">یک مسیر هوشمند</span> است',lead:'از دستیارهای هوش مصنوعی تا زیرساخت ابری؛ آدوان ابزارهایی ساده، امن و مقیاس‌پذیر می‌سازد تا کسب‌وکار شما سریع‌تر رشد کند.',ctaA:'مشاهدهٔ محصولات',ctaB:'گفتگو با دستیار هوشمند'},
+  hero:{badge:'نسل تازهٔ محصولات هوشمند آدوان معرفی شد',trustText:'مورد اعتماد **۱٬۲۰۰+ کسب‌وکار** · میانگین رضایت **۴٫۹ از ۵**',starsEnabled:true,starsCount:5,title:'آیندهٔ کسب‌وکار شما، <span class="grad-text">یک مسیر هوشمند</span> است',lead:'از دستیارهای هوش مصنوعی تا زیرساخت ابری؛ آدوان ابزارهایی ساده، امن و مقیاس‌پذیر می‌سازد تا کسب‌وکار شما سریع‌تر رشد کند.',ctaA:'مشاهدهٔ محصولات',ctaB:'گفتگو با دستیار هوشمند'},
   about:{paras:['آدوان در سال ۱۳۹۷ با یک هدف ساده شروع شد: فناوری پیشرفته باید برای همهٔ کسب‌وکارها — از فروشگاه‌های کوچک تا سازمان‌های بزرگ — در دسترس و قابل فهم باشد. ما معتقدیم ابزار خوب، پیچیدگی را از مسیر شما برمی‌دارد، نه اینکه به آن اضافه کند.','امروز مجموعه‌ای از محصولات نرم‌افزاری، سرویس‌های ابری و راه‌حل‌های هوش مصنوعی ارائه می‌دهیم که روزانه هزاران کاربر به آن‌ها اعتماد می‌کنند. هر محصول با یک فلسفه طراحی شده: راه‌اندازی ساده، تجربه‌ای روان و پشتیبانی واقعی.','تیم ما از مهندسان، طراحان و متخصصان داده تشکیل شده که هر روز کنار مشتریان می‌نشینند تا مشکلات واقعی را بفهمند و برای آن‌ها راه‌حل بسازند.'],values:[{icon:'zap',title:'سادگی',text:'طراحی‌هایی که نیازی به کتابچهٔ راهنما ندارند؛ هر چیزی همان‌جایی است که انتظارش را دارید.'},{icon:'shield',title:'اعتماد',text:'امنیت و پایداری دو خط قرمز ماست. دادهٔ شما با بالاترین استانداردها محافظت می‌شود.'},{icon:'sparkles',title:'هوشمندی',text:'هوش مصنوعی را جایی به کار می‌بریم که واقعاً ارزش می‌سازد؛ نه صرفاً در شعارها.'}],stats:[{n:1200,s:'+',l:'مشتری فعال'},{n:98,s:'٪',l:'نرخ رضایت'},{n:7,s:'',l:'سال تجربه'},{n:24,s:'/۷',l:'پشتیبانی شبانه‌روزی'}]},
   products:[
     {id:'hooshban',name:'هوش‌بان',cat:'هوش مصنوعی',icon:'sparkles',badge:'محبوب‌ترین',tagline:'مغز متفکر تیم پشتیبانی و فروش شما',desc:'دستیار هوش مصنوعی‌ای که با دانش سازمان شما آموزش می‌بیند؛ به سؤالات مشتریان در لحظه پاسخ می‌دهد، درخواست‌ها را ثبت می‌کند و تیم فروش را در هر مرحله همراهی می‌کند.',features:['آموزش با داده‌های اختصاصی شما','پاسخ‌گویی شبانه‌روزی بدون وقفه','اتصال به سایت، واتساپ و تلگرام','گزارش تحلیلی از مکالمات و نرخ تبدیل'],price:'از ۴٬۹۰۰٬۰۰۰ تومان / ماه'},
@@ -1438,6 +1438,22 @@ function renderBrand(){
   const trustTxt=h.trustEnabled===false?'':(h.trustText||'');
   tl.innerHTML=trustTxt?escHtmlBold(trustTxt):'';
   tl.style.display=trustTxt?'':'none';
+  /* ستاره‌های امتیاز: از پنل قابل کنترل — تعداد و نمایش (پیش‌فرض ۵ ستاره) */
+  const hs=byId('heroStars');
+  const starsOn=h.starsEnabled!==false;
+  /* اگر starsCount خالی یا نامعتبر باشد، پیش‌فرض ۵ ستاره */
+  const starsRaw=(h.starsCount==null||String(h.starsCount).trim()==='')?5:h.starsCount;
+  const starsN=Math.max(0,Math.min(5,parseInt(norm(starsRaw),10)||0));
+  if(starsOn&&starsN>0){
+    const starSvg='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg>';
+    hs.innerHTML=starSvg.repeat(starsN);
+    hs.style.display='';
+  }else{
+    hs.innerHTML='';hs.style.display='none';
+  }
+  /* اگر هم ستاره و هم خط اعتماد خاموش باشند، کل ردیف مخفی شود */
+  const trustWrap=byId('heroTrust');
+  if(trustWrap)trustWrap.style.display=(hs.style.display==='none'&&tl.style.display==='none')?'none':'';
   /* شعار لودر هم از پنل */
   const bs=byId('bootSlogan');if(bs)bs.textContent=h.slogan||'مسیر شما به سوی آیندهٔ دیجیتال';
   document.title=`${b.name||'آدوان'} | ${b.tagline||''}`;
