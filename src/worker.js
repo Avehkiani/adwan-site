@@ -13,6 +13,30 @@ const CORS = {
 };
 const j = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...CORS } });
 
+/* هدرهای امنیتی + CORS مبتنی بر لیست مجاز: به همهٔ پاسخ‌های fetch اضافه می‌شود.
+   مبدأهای ناشناس هدر allow-origin نمی‌گیرند (درخواست هم‌مبدأ اصلاً به CORS نیاز ندارد). */
+const SEC_HEADERS = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'SAMEORIGIN',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+};
+const ORIGIN_OK = new Set([
+  'https://adwan.ir', 'https://www.adwan.ir',
+  'https://adwan-site.avehkiani.workers.dev',
+  'https://sanja.adwan.ir', 'https://sanja-mhndev.kdns.fr',
+  'http://localhost:8082', 'http://127.0.0.1:8082'
+]);
+function secure(req, res) {
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SEC_HEADERS)) h.set(k, v);
+  const o = (req.headers.get('origin') || '').replace(/\/$/, '');
+  if (ORIGIN_OK.has(o)) h.set('access-control-allow-origin', o);
+  else h.delete('access-control-allow-origin');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 async function sbRest(env, path, opts = {}, key = null) {
   return fetch(env.SB_URL + path, {
     ...opts,
@@ -55,6 +79,7 @@ function db2(env, path, opts = {}) {
 const POW_DIFF = 4;
 async function powIssue(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || '';
+  if (!rateOK(ip, 30)) return j({ error: 'rate_limited', detail: 'درخواست‌های زیاد؛ کمی بعد تلاش کنید.' }, 429);
   const nonce = crypto.randomUUID().replace(/-/g, '') + Date.now().toString(36);
   await sbRest(env, '/rest/v1/pow_challenges', {
     method: 'POST',
@@ -83,6 +108,8 @@ async function powVerify(env, pow) {
 /* ---------- آمار بازدید + آینهٔ دیتابیس دوم ---------- */
 async function track(req, env, ctx) {
   try {
+    /* سقف نرخ برای جلوگیری از پر شدن جدول آمار با درخواست جعلی (پاسخ عمداً ok ساکت است) */
+    if (!rateOK(req.headers.get('cf-connecting-ip') || '', 240)) return j({ ok: true });
     const b = await req.json().catch(() => ({}));
     const cf = req.cf || {};
     let uid = null;
@@ -172,8 +199,8 @@ async function newsletterSend(req, env) {
 
 /* ---------- دستیار هوشمند واقعی (LLM) — فقط دربارهٔ آدوان ---------- */
 const chatRate = new Map(); // سقف نرخ بر حسب IP (بهترین تلاش در هر isolate)
-function rateOK(ip) {
-  const now = Date.now(), win = 5 * 60e3, cap = 12;
+function rateOK(ip, cap = 12, win = 5 * 60e3) {
+  const now = Date.now();
   const arr = (chatRate.get(ip) || []).filter(t => now - t < win);
   if (arr.length >= cap) { chatRate.set(ip, arr); return false; }
   arr.push(now); chatRate.set(ip, arr);
@@ -276,7 +303,8 @@ async function sessionHeartbeat(req, env) {
   if (ex.ok && exRows.length) {
     /* نشست پایان‌داده‌شده از حساب کاربر نباید دوباره زنده شود */
     if (exRows[0].killed) return j({ ok: true, superseded: false, killed: true, platform });
-    ok = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid), { method: 'PATCH', body: JSON.stringify({ last_seen: now }) });
+    /* PATCH همیشه با فیلتر user_id — ردیف کاربر دیگر نباید لمس شود */
+    ok = await sbRest(env, '/rest/v1/user_sessions?session_id=eq.' + encodeURIComponent(sid) + '&user_id=eq.' + encodeURIComponent(user.id), { method: 'PATCH', body: JSON.stringify({ last_seen: now }) });
   } else {
     ok = await sbRest(env, '/rest/v1/user_sessions', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ session_id: sid, user_id: user.id, email: user.email || '', platform, device, created_at: now, last_seen: now }) });
   }
@@ -428,11 +456,13 @@ async function htmlWithSEO(request, env, ctx) {
   try {
     const c = await fetchSiteContent(env);
     const s = seoData(c);
-    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${s.title}</title>`);
-    html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${s.desc}">`);
-    if (s.keywords) html = html.replace(/<meta name="robots"/, `<meta name="keywords" content="${s.keywords}">\n<meta name="robots"`);
-    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${s.title}">`);
-    html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${s.desc}">`);
+    /* متن‌های دیتابیس قبل از تزریق در HTML escape می‌شوند (نویسهٔ " ساختار متا را نمی‌شکند) */
+    const hE = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${hE(s.title)}</title>`);
+    html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${hE(s.desc)}">`);
+    if (s.keywords) html = html.replace(/<meta name="robots"/, `<meta name="keywords" content="${hE(s.keywords)}">\n<meta name="robots"`);
+    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${hE(s.title)}">`);
+    html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${hE(s.desc)}">`);
     const ld = `<script type="application/ld+json">${JSON.stringify(jsonLd(s))}<\/script>`;
     html = html.replace('</head>', ld + '\n</head>');
     const out = new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
@@ -452,29 +482,38 @@ ${urls.map(u => `  <url><loc>${s.site}${u}</loc><lastmod>${lastmod}</lastmod><ch
 </urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
 
+async function handle(request, env, ctx) {
+  const url = new URL(request.url);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (url.pathname === '/api/track' && request.method === 'POST') return track(request, env, ctx);
+  if (url.pathname === '/api/pow/challenge') return powIssue(request, env);
+  if (url.pathname === '/api/contact' && request.method === 'POST') return contactProxy(request, env, ctx);
+  if (url.pathname === '/api/newsletter/send' && request.method === 'POST') return newsletterSend(request, env);
+  if (url.pathname === '/api/chat' && request.method === 'POST') return apiChat(request, env);
+  if (url.pathname === '/api/chat') return j({ llm: !!(env.AI || env.LLM_API_KEY) });
+  if (url.pathname === '/api/access') return apiAccess(request, env);
+  if (url.pathname === '/api/block-webhook' && request.method === 'POST') return apiBlockWebhook(request, env);
+  if (url.pathname === '/api/session/heartbeat' && request.method === 'POST') return sessionHeartbeat(request, env);
+  if (url.pathname === '/api/sessions') return apiSessions(request, env);
+  if (url.pathname === '/api/my/sessions') return mySessions(request, env);
+  if (url.pathname === '/api/my/sessions/kill' && request.method === 'POST') return mySessionKill(request, env);
+  if (url.pathname === '/api/pow/verify' && request.method === 'POST') return powVerifyEndpoint(request, env);
+  if (url.pathname === '/sitemap.xml') return sitemapXML(env);
+  /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
+  const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&
+    (request.headers.get('accept') || '').includes('text/html');
+  if (isPage) return htmlWithSEO(request, env, ctx);
+  return env.ASSETS.fetch(request);
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname === '/api/track' && request.method === 'POST') return track(request, env, ctx);
-    if (url.pathname === '/api/pow/challenge') return powIssue(request, env);
-    if (url.pathname === '/api/contact' && request.method === 'POST') return contactProxy(request, env, ctx);
-    if (url.pathname === '/api/newsletter/send' && request.method === 'POST') return newsletterSend(request, env);
-    if (url.pathname === '/api/chat' && request.method === 'POST') return apiChat(request, env);
-    if (url.pathname === '/api/chat') return j({ llm: !!(env.AI || env.LLM_API_KEY) });
-    if (url.pathname === '/api/access') return apiAccess(request, env);
-    if (url.pathname === '/api/block-webhook' && request.method === 'POST') return apiBlockWebhook(request, env);
-    if (url.pathname === '/api/session/heartbeat' && request.method === 'POST') return sessionHeartbeat(request, env);
-    if (url.pathname === '/api/sessions') return apiSessions(request, env);
-    if (url.pathname === '/api/my/sessions') return mySessions(request, env);
-    if (url.pathname === '/api/my/sessions/kill' && request.method === 'POST') return mySessionKill(request, env);
-    if (url.pathname === '/api/pow/verify' && request.method === 'POST') return powVerifyEndpoint(request, env);
-    if (url.pathname === '/sitemap.xml') return sitemapXML(env);
-    /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
-    const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&
-      (request.headers.get('accept') || '').includes('text/html');
-    if (isPage) return htmlWithSEO(request, env, ctx);
-    return env.ASSETS.fetch(request);
+    /* همهٔ پاسخ‌ها (API، HTML سئو، فایل استاتیک) از لایهٔ هدرهای امنیتی + CORS می‌گذرند */
+    try {
+      return secure(request, await handle(request, env, ctx));
+    } catch (e) {
+      return secure(request, j({ error: 'internal', detail: 'خطای داخلی وارکر' }, 500));
+    }
   },
 
   async email(message, env, ctx) {
