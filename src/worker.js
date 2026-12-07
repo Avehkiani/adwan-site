@@ -450,19 +450,31 @@ async function apiBlockWebhook(req, env) {
   } catch (e) { return j({ sent: false, detail: String(e && e.message || e) }); }
 }
 
+/* ---------- اینماد: تأیید مالکیت ----------
+   عنوان موقت صفحه + متاتگ enamad در هدر. بعد از تأیید اینماد، فقط مقدار زیر را '' کنید. */
+const ENAMAD_CODE = '27885200';
+
 async function htmlWithSEO(request, env, ctx) {
   const res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
   let html = await res.text();
+  /* عنوان موقت اینماد — قبل از هر چیز، تا حتی اگر خواندن دیتابیس خطا داد هم موجود باشد */
+  if (ENAMAD_CODE) html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${ENAMAD_CODE}</title>`);
   try {
     const c = await fetchSiteContent(env);
     const s = seoData(c);
     /* متن‌های دیتابیس قبل از تزریق در HTML escape می‌شوند (نویسهٔ " ساختار متا را نمی‌شکند) */
     const hE = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${hE(s.title)}</title>`);
+    /* عنوان عادی سایت فقط وقتی حالت اینماد فعال نیست */
+    if (!ENAMAD_CODE) html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${hE(s.title)}</title>`);
     html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${hE(s.desc)}">`);
     if (s.keywords) html = html.replace(/<meta name="robots"/, `<meta name="keywords" content="${hE(s.keywords)}">\n<meta name="robots"`);
     html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${hE(s.title)}">`);
     html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${hE(s.desc)}">`);
+    /* متاتگ اینماد: اگر در استاتیک موجود است همان را به‌روز کن، وگرنه در head اضافه کن */
+    const enamadMeta = ENAMAD_CODE ? `<meta name="enamad" content="${ENAMAD_CODE}" />` : '';
+    html = /<meta name="enamad"[^>]*>/.test(html)
+      ? html.replace(/<meta name="enamad"[^>]*>/, enamadMeta)
+      : html.replace('</head>', enamadMeta + '\n</head>');
     const ld = `<script type="application/ld+json">${JSON.stringify(jsonLd(s))}<\/script>`;
     html = html.replace('</head>', ld + '\n</head>');
     const out = new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=120' } });
@@ -499,9 +511,10 @@ async function handle(request, env, ctx) {
   if (url.pathname === '/api/my/sessions/kill' && request.method === 'POST') return mySessionKill(request, env);
   if (url.pathname === '/api/pow/verify' && request.method === 'POST') return powVerifyEndpoint(request, env);
   if (url.pathname === '/sitemap.xml') return sitemapXML(env);
-  /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس */
+  /* صفحهٔ اصلی: HTML با متای به‌روز از دیتابیس — بدون شرط accept تا هر کلاینتی
+     (از جمله بررسی‌کنندهٔ اینماد) همان نسخهٔ تزریق‌شده را بگیرد */
   const isPage = (url.pathname === '/' || url.pathname === '/index.html') &&
-    (request.headers.get('accept') || '').includes('text/html');
+    (request.method === 'GET' || request.method === 'HEAD');
   if (isPage) return htmlWithSEO(request, env, ctx);
   return env.ASSETS.fetch(request);
 }
