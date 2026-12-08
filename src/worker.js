@@ -34,6 +34,9 @@ function secure(req, res) {
   const o = (req.headers.get('origin') || '').replace(/\/$/, '');
   if (ORIGIN_OK.has(o)) h.set('access-control-allow-origin', o);
   else h.delete('access-control-allow-origin');
+  /* صفحات HTML در لبهٔ کلادفلر کش نشوند — وگرنه بعد از هر دیپلوی نسخهٔ قدیمی تا ساعاتی سرو می‌شود */
+  const ct = h.get('content-type') || '';
+  if (ct.includes('text/html')) h.set('cdn-cache-control', 'no-store');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
 
