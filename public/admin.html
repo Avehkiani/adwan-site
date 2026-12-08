@@ -572,6 +572,12 @@ function tabContent(pane){
     <div class="f-row">${fld('دکمهٔ اصلی',h.ctaA,'hero.ctaA')}${fld('دکمهٔ دوم',h.ctaB,'hero.ctaB')}</div>
     ${fld('متن فوتر',b.blurb,'brand.blurb')}
   </div>
+  <div class="card"><h3>شبکه‌های اجتماعی (فوتر سایت)</h3>
+    <p class="muted" style="font-size:.8rem;line-height:1.9">آدرس کامل هر شبکه را با https وارد کنید؛ <b>فیلد خالی یعنی آیکون آن از فوتر حذف می‌شود</b> (به‌جای لینک خالی «#»).</p>
+    <div class="f-row">${fld('اینستاگرام',(b.socials&&b.socials.instagram)||'','brand.socials.instagram','text','https://instagram.com/adwan')}${fld('تلگرام',(b.socials&&b.socials.telegram)||'','brand.socials.telegram','text','https://t.me/adwan')}</div>
+    <div class="f-row">${fld('لینکدین',(b.socials&&b.socials.linkedin)||'','brand.socials.linkedin','text','https://linkedin.com/company/adwan')}${fld('گیت‌هاب',(b.socials&&b.socials.github)||'','brand.socials.github','text','https://github.com/adwan')}</div>
+    <div class="f-row">${fld('واتساپ',(b.socials&&b.socials.whatsapp)||'','brand.socials.whatsapp','text','https://wa.me/989999135760')}${fld('آپارات',(b.socials&&b.socials.aparat)||'','brand.socials.aparat','text','https://aparat.com/adwan')}</div>
+  </div>
   <div class="card"><h3>دربارهٔ ما</h3>
     ${parasEd(a)}
     ${valuesEd(a)}
@@ -1378,6 +1384,11 @@ function tabSettings(pane){
     ${fld('آدرس وب‌هوک مسدودسازی (https)',(content.settings&&content.settings.blockWebhook)||'','settings.blockWebhook','text','https://app-shoma.ir/api/advan-block')}
     <div class="actions"><button class="btn sm" id="testHookBtn">ارسال رویداد آزمایشی</button><button class="btn primary sm" id="saveHookBtn">ذخیرهٔ آدرس</button></div>
   </div>
+  <div class="card"><h3>نمادها و مجوزهای اعتماد (اینماد و …)</h3>
+    <p class="muted" style="font-size:.8rem;line-height:1.9">کد هر نماد را <b>عیناً و بدون هیچ تغییری</b> وارد کنید؛ لوگوی اینماد یک علامت دولتی است و هرگونه تغییر یا دستکاری در آن طبق قانون مجازات اسلامی جرم محسوب می‌شود. مجوزها در فوتر صفحهٔ اول سایت نمایش داده می‌شوند. کد اینماد به‌صورت ثابت در HTML سایت قرار دارد و ردیف آن این‌جا فقط «نسخهٔ مرجع» است.</p>
+    <div id="licList"></div>
+    <div class="actions"><button class="btn sm" id="licAddBtn">افزودن مجوز جدید</button><button class="btn sm" id="licFixEnamadBtn">بازگردانی کد رسمی اینماد</button><button class="btn primary sm" id="licSaveBtn">ذخیرهٔ مجوزها</button></div>
+  </div>
   <div class="card"><h3>اسکریپت‌های دیتابیس (یک‌بار در SQL Editor اجرا کنید)</h3>
     <p class="muted" style="font-size:.8rem;line-height:1.9">برای «نشست تک‌فعال هر پلتفرم» و «دسترسی مدیران اجرایی» این دو ستون/جدول لازم است. مسیر: <b>Supabase → SQL Editor → New query → چسباندن → Run</b>.</p>
     <textarea id="sqlArea" rows="10" dir="ltr" class="mono" style="width:100%;font-size:.72rem;padding:.7rem;border-radius:10px;border:1px solid var(--border-2);background:var(--bg);color:var(--text)">-- ۱) ستون‌های نقش و دسترسی مدیران
@@ -1442,6 +1453,65 @@ for update using (
       const out=await r.json();
       toast(out.sent?'رویداد آزمایشی ارسال شد ✓':'ارسال نشد: '+String(out.detail||('کد '+r.status)));
     }catch(e){toast('خطا: '+String(e&&e.message||e))}
+  });
+  /* ---------- مدیریت نمادها و مجوزهای اعتماد (content.licenses) ---------- */
+  const ENAMAD_OFFICIAL="<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9134982&Code=5dJcFpK1DIQHyePvwKjvoVqkWJxyW5bp'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9134982&Code=5dJcFpK1DIQHyePvwKjvoVqkWJxyW5bp' alt='' style='cursor:pointer' code='5dJcFpK1DIQHyePvwKjvoVqkWJxyW5bp'></a>";
+  content.licenses=Array.isArray(content.licenses)&&content.licenses.length?content.licenses:[{id:'enamad',name:'نماد اعتماد الکترونیکی (اینماد)',html:ENAMAD_OFFICIAL,enabled:true}];
+  function licRow(l,idx,total){
+    const isE=l.id==='enamad';
+    return `<div class="lic-row" style="border:1px solid var(--border-2);border-radius:12px;padding:.8rem;margin-bottom:.7rem;background:var(--bg)">
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.5rem">
+        <input data-lic="name" value="${esc(l.name||'')}" placeholder="نام مجوز (مثلاً: نماد اعتماد الکترونیکی)" style="flex:1;min-width:150px;padding:.5rem .7rem;border-radius:9px;border:1px solid var(--border-2);background:var(--bg-2);color:var(--text)">
+        <label style="display:inline-flex;gap:.4rem;align-items:center;font-size:.8rem;font-weight:600"><input type="checkbox" data-lic="enabled" ${l.enabled!==false?'checked':''} ${isE?'disabled':''}> نمایش</label>
+        <button type="button" class="iconbtn" data-lic-up ${idx===0?'disabled':''}>↑</button>
+        <button type="button" class="iconbtn" data-lic-down ${idx===total-1?'disabled':''}>↓</button>
+        <button type="button" class="iconbtn del" data-lic-del ${isE?'disabled title="نماد رسمی اینماد حذف نمی‌شود"':''}>حذف</button>
+      </div>
+      <textarea data-lic="html" rows="4" dir="ltr" spellcheck="false" ${isE?'readonly':''} placeholder="کد HTML رسمی نماد — عیناً بدون تغییر" style="width:100%;font-size:.72rem;font-family:ui-monospace,Consolas,monospace;line-height:1.8;padding:.6rem;border-radius:9px;border:1px solid var(--border-2);background:var(--bg-2);color:var(--text);resize:vertical">${esc(l.html||'')}</textarea>
+      ${isE?`<p class="muted" style="font-size:.72rem;margin:.45rem 0 0;color:#92400e">این نماد ثابت و عیناً در HTML فوتر سایت قرار دارد؛ این ردیف فقط نسخهٔ مرجع کد را نگه می‌دارد و از پنل قابل تغییر نیست.</p>`:''}
+    </div>`;
+  }
+  function drawLics(){
+    const box=byId('licList');if(!box)return;
+    box.innerHTML=content.licenses.map((l,i)=>licRow(l,i,content.licenses.length)).join('');
+  }
+  function licFromDOM(){
+    content.licenses=$$('#licList .lic-row').map((row,i)=>{
+      const src=content.licenses[i]||{};
+      const get=k=>row.querySelector('[data-lic="'+k+'"]');
+      const name=get('name'),ta=get('html'),en=get('enabled');
+      return {id:src.id||('lic-'+Date.now().toString(36)+'-'+i),name:name?name.value.trim():'',html:ta?ta.value:'',enabled:en?(en.checked||src.id==='enamad'):true};
+    }).filter(l=>(l.html||'').trim()||l.id==='enamad');
+  }
+  drawLics();
+  byId('licAddBtn').addEventListener('click',()=>{
+    licFromDOM();
+    content.licenses.push({id:'lic-'+Date.now().toString(36),name:'',html:'',enabled:true});
+    drawLics();
+    const rows=$$('#licList .lic-row');const last=rows[rows.length-1];if(last)last.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  byId('licFixEnamadBtn').addEventListener('click',()=>{
+    licFromDOM();
+    const e=content.licenses.find(l=>l.id==='enamad');
+    if(e){e.html=ENAMAD_OFFICIAL;e.name='نماد اعتماد الکترونیکی (اینماد)';}
+    else content.licenses.unshift({id:'enamad',name:'نماد اعتماد الکترونیکی (اینماد)',html:ENAMAD_OFFICIAL,enabled:true});
+    drawLics();
+    toast('کد اینماد به نسخهٔ رسمی بازگردانده شد — «ذخیرهٔ مجوزها» را بزنید.');
+  });
+  byId('licList').addEventListener('click',async e=>{
+    const up=e.target.closest('[data-lic-up]'),dn=e.target.closest('[data-lic-down]'),del=e.target.closest('[data-lic-del]');
+    if(!up&&!dn&&!del)return;
+    licFromDOM();
+    const row=e.target.closest('.lic-row');
+    const idx=[...byId('licList').querySelectorAll('.lic-row')].indexOf(row);
+    if(up&&idx>0){[content.licenses[idx-1],content.licenses[idx]]=[content.licenses[idx],content.licenses[idx-1]];}
+    else if(dn&&idx<content.licenses.length-1){[content.licenses[idx+1],content.licenses[idx]]=[content.licenses[idx],content.licenses[idx+1]];}
+    else if(del){if(!confirm('این مجوز حذف شود؟'))return;content.licenses.splice(idx,1);}
+    drawLics();
+  });
+  byId('licSaveBtn').addEventListener('click',async()=>{
+    licFromDOM();
+    if(await saveContent('مجوزها ذخیره شد و در فوتر صفحهٔ اول اعمال شد.'))drawLics();
   });
   byId('expBtn').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json;charset=utf-8'});

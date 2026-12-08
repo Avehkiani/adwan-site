@@ -451,8 +451,10 @@ async function apiBlockWebhook(req, env) {
 }
 
 /* ---------- اینماد: تأیید مالکیت ----------
-   عنوان موقت صفحه + متاتگ enamad در هدر. بعد از تأیید اینماد، فقط مقدار زیر را '' کنید. */
-const ENAMAD_CODE = '27885200';
+   تأیید انجام شد و کد رسمی نماد (trustseal id=9134982) صادر شده است؛ بنابراین
+   عنوان موقت و متاتگ اینماد برگردانده شد و عنوان عادی سئو سرو می‌شود.
+   فایل 27885200.txt در ریشه برای هر بررسی بعدی باقی مانده است. */
+const ENAMAD_CODE = '';
 
 async function htmlWithSEO(request, env, ctx) {
   const res = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));

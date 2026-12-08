@@ -1,5 +1,5 @@
 /* سرویس‌ورکر آدوان: کش اولویت‌دار فایل‌های استاتیک؛ محتوای پویا (API/سوپابیس) همیشه از شبکه */
-const CACHE = 'adwan-v4';
+const CACHE = 'adwan-v5';
 const CORE = [
   '/',
   '/index.html',
